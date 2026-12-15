@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0e11">
+  <title>RSVP · CCF Kawit MoveMent</title>
+  <meta name="description" content="Let us know you're coming to the CCF Kawit MoveMent event.">
+  <link rel="icon" href="assets/CCF-Logo.jpg">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="rsvp-page">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="demo-ribbon" id="demo-ribbon" role="note" hidden><strong>DEMO MODE.</strong> Practice data only. Nothing here is saved or sent to the real list.</div>
+
+  <!-- Icon sprite (inline SVG, no external requests) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="i-ok" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="hero">
+    <div class="brand">
+      <span class="ccf-badge"><img src="assets/CCF-Logo.jpg" alt="CCF logo"></span>
+      <span class="brand-text">Christ's Commission Fellowship<br><strong>Kawit</strong></span>
+    </div>
+    <img class="movement-logo" src="assets/movement-logo.jpg" alt="MoveMent – Moving men to Christ">
+  </header>
+
+  <main id="main" class="wrap">
+
+    <!-- LOADING -->
+    <section class="screen center" id="rs-loading" aria-live="polite">
+      <p class="lead" id="rs-loading-msg">Loading event details…</p>
+    </section>
+
+    <!-- CLOSED / NO EVENT (a friendly state, not an error) -->
+    <section class="screen center" id="rs-closed" aria-labelledby="h-closed" hidden>
+      <div class="rs-badge" aria-hidden="true"><svg class="ic"><use href="#i-info"/></svg></div>
+      <h1 id="h-closed" tabindex="-1">RSVP is closed</h1>
+      <p class="lead" id="rs-closed-msg">RSVP is closed. Walk-ins are welcome!</p>
+      <p class="rs-event" id="rs-closed-event" hidden></p>
+      <a class="btn primary" href="index.html">Go to check-in</a>
+    </section>
+
+    <!-- FORM -->
+    <section class="screen" id="rs-form-screen" aria-labelledby="h-rsvp" hidden>
+      <h1 id="h-rsvp" tabindex="-1">You're invited!</h1>
+      <div class="rs-event-card">
+        <p class="rs-event-title" id="rs-title"></p>
+        <p class="rs-event-meta"><svg class="ic" aria-hidden="true"><use href="#i-calendar"/></svg><span id="rs-date"></span></p>
+        <p class="rs-event-meta rs-deadline" id="rs-deadline"></p>
+      </div>
+      <p class="lead">Let us know you're coming so we can prepare enough food and seats. Fields marked <span class="req">*</span> are required. <b>Didn't RSVP? No problem, walk-ins are always welcome.</b></p>
+
+      <form id="rs-form" novalidate autocomplete="on">
+        <div class="field">
+          <label for="rs-name">Your name <span class="req">*</span></label>
+          <input id="rs-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="e.g. Juan Dela Cruz" required>
+          <p class="err" id="err-rs-name" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <label for="rs-contact">Mobile number <span class="req">*</span></label>
+          <input id="rs-contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="09XX XXX XXXX" required>
+          <p class="hint">Used only to find your RSVP if you need to change it. Submitting again with the same number updates it.</p>
+          <p class="err" id="err-rs-contact" role="alert"></p>
+        </div>
+
+        <div class="row rs-counts">
+          <div class="field">
+            <label for="rs-adults">Adults coming <span class="req">*</span></label>
+            <input id="rs-adults" name="adults" type="number" inputmode="numeric" min="1" max="20" value="1" required>
+            <p class="hint">Including you.</p>
+            <p class="err" id="err-rs-adults" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="rs-kids">Kids coming <span class="opt">(optional)</span></label>
+            <input id="rs-kids" name="kids" type="number" inputmode="numeric" min="0" max="20" value="0">
+            <p class="hint">Just the number, no names needed.</p>
+            <p class="err" id="err-rs-kids" role="alert"></p>
+          </div>
+        </div>
+
+        <fieldset class="rs-food">
+          <legend>Bringing food? <span class="opt">(optional)</span></legend>
+          <p class="hint" id="rs-food-hint">It's a potluck. Pick a category so we can share the load. Tap again to clear.</p>
+          <div class="rs-cats" id="rs-cats" role="group" aria-labelledby="rs-food-hint"></div>
+          <div class="field" id="rs-dish-wrap" hidden>
+            <label for="rs-dish">What will you bring? <span class="opt">(optional)</span></label>
+            <input id="rs-dish" name="dish" type="text" maxlength="80" placeholder="e.g. Pancit Canton, leche flan">
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="rs-notes">Allergies or dietary needs <span class="opt">(optional)</span></label>
+          <input id="rs-notes" name="notes" type="text" maxlength="200" placeholder="e.g. allergic to peanuts, no pork">
+          <p class="hint">Why we ask: so the food team can label dishes and keep everyone safe. Only core leaders see this.</p>
+        </div>
+
+        <!-- honeypot: hidden from people, bots fill it -->
+        <div class="hp" aria-hidden="true">
+          <label for="rs-website">Website</label>
+          <input id="rs-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="field check">
+          <input id="rs-consent" name="consent" type="checkbox" required>
+          <label for="rs-consent">I agree that CCF Kawit may collect and use this information to plan the event and to contact me about it, in line with the Data Privacy Act of 2012 (RA 10173). <span class="req">*</span></label>
+          <p class="err" id="err-rs-consent" role="alert"></p>
+        </div>
+
+        <p class="err form-err" id="err-rs-form" role="alert"></p>
+        <button class="btn primary" id="rs-submit" type="submit">
+          <span class="btn-label">Send my RSVP</span><span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+    </section>
+
+    <!-- CONFIRMATION -->
+    <section class="screen center" id="rs-done" aria-labelledby="h-done" hidden>
+      <div class="rs-badge ok" aria-hidden="true"><svg class="ic"><use href="#i-ok"/></svg></div>
+      <h1 id="h-done" tabindex="-1">You're on the list!</h1>
+      <p class="lead" id="rs-done-msg"></p>
+      <ul class="rs-summary" id="rs-summary" aria-label="Your RSVP"></ul>
+      <p class="rs-change">Plans changed? Press <b>Change my RSVP</b>, or come back to this page later and submit again with the same mobile number, before the deadline.</p>
+      <button class="btn ghost" id="rs-change" type="button">Change my RSVP</button>
+      <p class="muted rs-walkin">Just walking in on the day? That's welcome too. Check in at the registration table.</p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <span>CCF Kawit · MoveMent — Moving men to Christ</span>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="demo-api.js"></script>
+  <script src="theme.js"></script>
+  <script src="rsvp.js"></script>
+</body>
+</html>
