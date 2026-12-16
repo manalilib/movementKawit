@@ -350,12 +350,25 @@
   function readForm() {
     var f = $('form-new');
     var g = function (n) { return (f.elements[n].value || '').trim().replace(/\s+/g, ' '); };
+    var dg = f.elements.dgroup.value || '';            // RadioNodeList.value: '' when nothing is chosen
     return {
       fullName: g('fullName'), age: g('age'), lifeStage: g('lifeStage'), address: g('address'),
       contact: g('contact'), church: g('church'), heard: g('heard'), invitedBy: g('invitedBy'),
+      dgroup: dg,
+      dgroupLeader: dg === 'Yes' ? g('dgroupLeader') : '',
+      wantsDgroup: dg === 'No' ? (f.elements.wantsDgroup.value || '') : '',
       website: f.elements.website.value, consent: f.elements.consent.checked
     };
   }
+
+  /* DGroup question: "Yes" asks for the leader's name, "Not yet" asks if they would like to join one. */
+  function syncDgroup() {
+    var v = $('form-new').elements.dgroup.value;
+    $('dg-leader-wrap').hidden = v !== 'Yes';
+    $('dg-join-wrap').hidden = v !== 'No';
+  }
+  $('form-new').addEventListener('change', function (e) { if (e.target && e.target.name === 'dgroup') syncDgroup(); });
+  $('form-new').addEventListener('reset', function () { setTimeout(syncDgroup, 0); });
 
   $('form-new').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -972,6 +985,7 @@
     present: 'CHECKED IN TODAY',
     absent: 'NOT YET CHECKED IN',
     first: 'FIRST-TIMERS',
+    dgroup: 'WANTS TO JOIN A DGROUP',
     followup: 'NEEDS FOLLOW-UP'
   };
 
@@ -1041,6 +1055,7 @@
     if (rosterFilter === 'present' && !m.checkedIn) return false;
     if (rosterFilter === 'absent' && m.checkedIn) return false;
     if (rosterFilter === 'first' && !m.first) return false;
+    if (rosterFilter === 'dgroup' && !m.wantsDgroup) return false;
     if (rosterFilter === 'followup' && !m.followUp) return false;
     if (rosterQuery) {
       var hay = fold(m.name + ' ' + m.id);
@@ -1089,6 +1104,7 @@
     $('chip-present').textContent = present;
     $('chip-absent').textContent = all.length - present;
     $('chip-first').textContent = all.filter(function (m) { return m.first; }).length;
+    $('chip-dgroup').textContent = all.filter(function (m) { return m.wantsDgroup; }).length;
     $('chip-followup').textContent = all.filter(function (m) { return m.followUp; }).length;
     document.querySelectorAll('.chip').forEach(function (c) {
       var on = c.getAttribute('data-filter') === rosterFilter;
@@ -1104,7 +1120,7 @@
     $('ro-summary').textContent = summary;
     var inView = all.filter(function (m) {
       return rosterFilter === 'all' || (rosterFilter === 'present' && m.checkedIn) || (rosterFilter === 'absent' && !m.checkedIn) ||
-        (rosterFilter === 'first' && m.first) || (rosterFilter === 'followup' && m.followUp);
+        (rosterFilter === 'first' && m.first) || (rosterFilter === 'dgroup' && m.wantsDgroup) || (rosterFilter === 'followup' && m.followUp);
     }).length;
     $('roster-count').textContent = rosterQuery ? rows.length + ' of ' + inView + (inView === 1 ? ' person' : ' people') + ' match' : '';
     $('roster-clear').hidden = !rosterQuery;
@@ -1136,6 +1152,7 @@
       var tdName = el('td', 'c-name');
       highlightInto(tdName, m.name);
       if (m.first) tdName.appendChild(el('span', 'tag-first', 'NEW'));
+      if (m.wantsDgroup) tdName.appendChild(el('span', 'tag-dg', 'DGROUP'));
       if (m.missed >= 3 && m.visits > 0) tdName.appendChild(el('span', 'tag-flag', 'Missed ' + m.missed));
       tr.appendChild(tdName);
       tr.appendChild(el('td', 'c-age', m.age ? String(m.age) : ''));
