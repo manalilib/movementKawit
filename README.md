@@ -23,24 +23,19 @@ A responsive website (phone, tablet, laptop, church-entrance kiosk) that uses a 
 | `theme.js` | The shared Christmas theme (used by both pages; delete in January) |
 | `qr.js` | Small QR-code encoder used for the MoveMent Pass (no dependencies) |
 | `config.js` | **Edit this:** API URL, life stage options, kiosk timer |
-| `demo-api.js` | Fake back end used while `API_URL` is empty (safe to delete later). It mirrors every action in `Code.gs` |
 | `Code.gs` | Google Apps Script back end with Program sync & attendance tracker |
 | `assets/` | CCF and MoveMent logos, and the self-hosted Montserrat fonts (`assets/fonts/`) |
 | `DEPLOY.md` | **Step-by-step deployment guide** (Google Sheet back end, then Vercel / Netlify / Cloudflare Pages) |
-| `tools/build.js` | Builds the `dist/` folder you upload. It refuses to build in demo mode and leaves out `Code.gs`, `demo-api.js` and this README |
+| `tools/build.js` | Builds the `dist/` folder you upload. It refuses to build without a valid Apps Script URL and leaves out `Code.gs` and this README |
 | `robots.txt` | Asks search engines not to index the site |
 
 **Deploying:** see `DEPLOY.md`. Upload the `dist/` folder, not the project folder.
 
-## Try it now (demo mode)
+## There is no demo mode
 
-Open `index.html` in a browser. While `API_URL` is empty, the site runs on fake data stored in your browser only, and a **DEMO** ribbon is shown so nobody mistakes it for the live site. Search "Juan" to see two people with the same name.
+The site only works when it is connected to your Google Sheet. If `API_URL` in `config.js` is empty, the gate shows "Not connected" and the RSVP page says it is not connected. Set up the back end first (next section), then build with your URL (see `DEPLOY.md`).
 
-Both pages carry `noindex`, so they stay out of search results.
-
-Demo logins: event passcode **`123456`**, leader PIN **`movement1`** (tap "Leader access" at the bottom). These only exist in demo mode.
-
-Demo data is stored in your browser under `ccf_demo_db_v2`. It was reset when this version was introduced so it includes past-event history for the trend chart and follow-up list.
+Both pages carry `noindex`, so they stay out of search results. The passcode and leader PIN are set in Apps Script (see below). Nothing secret is in the website files.
 
 ## Connect it to Google Sheets (about 10 minutes)
 
@@ -69,7 +64,7 @@ Share the link: `https://YOUR-SITE/rsvp.html` (the Leader Hub RSVP tab has a **C
 **Deploy steps (do these before you share the link):**
 1. In the Apps Script editor, paste the new `Code.gs`, then **Run `setupSheets`** once. This is additive: it creates two new tabs, **Events** and **RSVPs**, and seeds the first event (`potbless-2026-12-19`, Saturday Dec 19, 2026, RSVP deadline **Friday Dec 18, 11:59 PM Manila time**, food categories Main/Side/Dessert/Drinks/Other, buffer 15%). Members and First Timers are not touched.
 2. **Deploy → Manage deployments → Edit → deploy a NEW VERSION of `Code.gs`.** Without this the site keeps running the old code and the RSVP page will say it cannot load.
-3. Upload `rsvp.html`, `rsvp.js`, `rsvp-hub.js`, `wheel.js`, `theme.js` and the updated `index.html`, `app.js`, `styles.css`, `demo-api.js` to your site.
+3. Upload `rsvp.html`, `rsvp.js`, `rsvp-hub.js`, `wheel.js`, `theme.js` and the updated `index.html`, `app.js`, `styles.css` to your site.
 
 > `setupSheets` now also creates a **Raffle Draws** tab. If you ran it for the RSVP release already, **run it once more**: it only adds what is missing.
 
@@ -96,7 +91,6 @@ Share the link: `https://YOUR-SITE/rsvp.html` (the Leader Hub RSVP tab has a **C
 - The **Dashboard** shows an *"N of M RSVPs arrived"* card with a "Who hasn't arrived?" shortcut. It is hidden on every other day.
 - The **RSVP tab** gets an *Arrivals* card and two filters: **Arrived** and **Not arrived** (renamed **No-shows** the day after). Both print and export to CSV.
 
-**Rehearsing in demo mode:** the demo event is on Dec 19, so add `?demoday=2026-12-19` to the URL to behave as if it were that day. This switch exists only in the demo and has no effect once `API_URL` is set.
 
 ## Raffle wheel (Leader Hub → Raffle)
 
@@ -138,7 +132,7 @@ A Wheel-of-Names style draw that only leaders can open (it sits behind the leade
 
 ## Leader Hub & Program Planner
 
-Core leaders have access to a dedicated **Leader Hub** by tapping **Leader access** in the footer and entering the master **leader PIN** (demo default: `movement1`):
+Core leaders have access to a dedicated **Leader Hub** by tapping **Leader access** in the footer and entering the master **leader PIN** (the one you set in Apps Script):
 
 ### 1. Dashboard & Security
 - **Live Event Metrics:** View total registered members, today's checked-in attendees, and first-timers count. **Tap any of the three cards to open the printable attendance sheet** already filtered to that group.

@@ -47,8 +47,8 @@ node tools/build.js --api-url=https://script.google.com/macros/s/YOUR_ID/exec
 
 It creates a **`dist/`** folder. The build:
 
-- **refuses to run** if the URL is missing or is not an Apps Script `/exec` URL, so you can never publish demo mode by accident;
-- **leaves out** `Code.gs`, the README, `tools/` and `demo-api.js` (the demo's fake PIN and passcode never go online);
+- **refuses to run** if the URL is missing or is not an Apps Script `/exec` URL, so you can never publish a site that is not connected;
+- **leaves out** `Code.gs`, the README and `tools/`;
 - checks the pages contain nothing that the security policy would block;
 - writes the security headers for all three hosts into `dist/`.
 
@@ -95,7 +95,6 @@ Open the live address **on your phone, on mobile data, not on your home Wi-Fi.**
 | Check | What you should see |
 |---|---|
 | Home page loads over `https://` with the padlock | Passcode screen |
-| No yellow **DEMO MODE** bar anywhere | If you see it, `API_URL` was empty. Rebuild |
 | Enter the event passcode (Leader Hub → shows it) | Home screen opens |
 | `/rsvp.html` | The RSVP form (or "RSVP is closed" after the deadline) |
 | Submit a test RSVP with your own number | Success screen, and a new row appears on the **RSVPs** tab |
@@ -109,7 +108,7 @@ Then **delete your test rows** from the Sheet (keep the header row).
 ### Step 4. Test security yourself (2 minutes)
 
 - Go to <https://securityheaders.com> and enter your address. It lists which headers it found. You should see Content-Security-Policy, Strict-Transport-Security, X-Frame-Options, X-Content-Type-Options, Referrer-Policy and Permissions-Policy all present. (The grade itself is not guaranteed.)
-- Open `https://YOUR-SITE/demo-api.js`, `/Code.gs` and `/README.md`. Each should say **404 Not Found**.
+- Open `https://YOUR-SITE/Code.gs` and `/README.md`. Each should say **404 Not Found**.
 
 ### Step 5. Share the links
 
@@ -166,7 +165,7 @@ What protects the data itself:
 | "Could not reach the server" everywhere | `API_URL` is wrong or the deployment is not set to *Anyone*. Re-check Part A step 5 |
 | New features missing after you edited `Code.gs` | You saved but did not deploy a **new version** |
 | "Run setupSheets() first" | Run `setupSheets` once in the Apps Script editor |
-| A DEMO MODE bar is showing | You uploaded the project folder, not `dist/`, or `API_URL` was empty |
+| The gate says "Not connected" | `API_URL` was empty. Rebuild with `--api-url=...` and upload `dist/` again |
 | Check-in says "not set up yet" | The leader PIN has not been set (Part A step 4) |
 | Phone numbers show with a missing leading zero in the Sheet | Format that column as **Plain text** (Format → Number → Plain text). The site handles both |
 | Locked out after wrong PIN | Wait 10 minutes |
