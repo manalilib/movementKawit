@@ -115,9 +115,11 @@ A Wheel-of-Names style draw that only leaders can open (it sits behind the leade
 
 - A **new date column is added automatically** on the first check-in of each day (format `DD-MMM-YYYY`). You do not need to pre-create event dates.
 - The cell stores the **check-in time** (e.g. `09:42 AM`). Blank means absent.
-- Headers are matched by name, so you can reorder columns. The DGroup columns are for your team to fill in manually.
+- Headers are matched by name, so you can reorder columns. The DGroup columns are for your team to fill in manually. New first-timers can also answer an optional DGroup question at registration (below), which fills `Part of a DGroup?`, `DGroup Leader` and the new `Wants to Join a DGroup?` column.
 
 **First Timers** is a log of everyone who registered for the first time (with mobile number, how they heard about MoveMent and who invited them). It has a **Follow-up Status** dropdown (To contact, Contacted, No answer, Invited to D-Group, Joined D-Group) and a **Follow-up Notes** column for your team.
+
+**DGroup question (first-time registration, optional):** *Are you part of a DGroup?* **Yes** asks for the DGroup leader's name. **Not yet** asks whether they would like to join one so the team can reach out. The answers are saved to both Members and First Timers (`Part of a DGroup?`, `DGroup Leader`, `Wants to Join a DGroup?`). The two new columns are appended to the right of existing ones when the next person registers, or when you run `setupSheets`. Skipping the question leaves them blank and never blocks registration.
 
 **Events, RSVPs and Raffle Draws** are additive tabs created by `setupSheets` for the RSVP and raffle features. See the sections above.
 
@@ -145,7 +147,7 @@ Core leaders have access to a dedicated **Leader Hub** by tapping **Leader acces
 
 ### 2. Live Attendance Sheet (printable)
 - **Real time:** the sheet refreshes by itself (every 6 seconds on this tab, slowing to 30 seconds when nothing is changing, and pausing while the browser tab is hidden). New check-ins appear with their time and a brief highlight. A green "Live" indicator shows the connection state.
-- **Filters & search:** Registered, Checked in, Not yet, First-timers, **Follow-up**, plus a name / Member ID search box.
+- **Filters & search:** Registered, Checked in, Not yet, First-timers, **Follow-up**, **Wants a DGroup** (first-timers who asked to join one and are not yet marked *Joined D-Group*), plus a name / Member ID search box.
   - The search matches **anywhere** in a name, ignores capitals and accents (`jose` finds `José`), accepts words in any order, and highlights what matched.
   - It shows "X of Y people match" for the current filter, has a clear button, and **/** jumps to it (**Esc** clears it).
   - The search is applied to **CSV export and printing** too.
