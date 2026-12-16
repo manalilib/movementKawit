@@ -115,7 +115,7 @@ A Wheel-of-Names style draw that only leaders can open (it sits behind the leade
 
 - A **new date column is added automatically** on the first check-in of each day (format `DD-MMM-YYYY`). You do not need to pre-create event dates.
 - The cell stores the **check-in time** (e.g. `09:42 AM`). Blank means absent.
-- Headers are matched by name, so you can reorder columns. The DGroup columns are for your team to fill in manually. New first-timers can also answer an optional DGroup question at registration (below), which fills `Part of a DGroup?`, `DGroup Leader` and the new `Wants to Join a DGroup?` column.
+- Headers are matched by name, so you can reorder columns. The DGroup columns are for your team to fill in manually. New first-timers must also answer a DGroup question at registration (below), which fills `Part of a DGroup?`, `DGroup Leader` and the new `Wants to Join a DGroup?` column.
 
 **First Timers** is a log of everyone who registered for the first time (with mobile number, how they heard about MoveMent and who invited them). It has a **Follow-up Status** dropdown (To contact, Contacted, No answer, Invited to D-Group, Joined D-Group) and a **Follow-up Notes** column for your team.
 
