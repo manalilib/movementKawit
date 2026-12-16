@@ -7,9 +7,9 @@
  *   --out=some/folder              build somewhere other than ./dist
  *
  * What it does:
- *   1. Refuses to build if API_URL is empty or is not an Apps Script /exec URL (that would ship demo mode).
+ *   1. Refuses to build if API_URL is empty or is not an Apps Script /exec URL (the site cannot work without it).
  *   2. Copies ONLY the files visitors need. Code.gs, README, tools/, tests and scratch folders never get published.
- *   3. Removes demo-api.js and its <script> tags. The demo's fake PIN and passcode never reach the live site.
+ *   3. Fails if a page still loads demo-api.js (the old demo mode was removed).
  *   4. Writes the security headers for Vercel, Netlify and Cloudflare Pages, with the API host baked into the CSP.
  *   5. Fails if the result still contains something that would break under that CSP (inline script/style, external assets).
  * No dependencies: plain Node 16+.
@@ -42,7 +42,7 @@ try {
 } catch (e) { fail('config.js could not be read: ' + e.message); }
 
 if (argVal('api-url')) apiUrl = argVal('api-url').trim();
-if (!apiUrl) fail('config.js: API_URL is empty. The site would run in DEMO MODE. Paste your Apps Script Web App URL (it ends with /exec).');
+if (!apiUrl) fail('config.js: API_URL is empty. The site cannot work without it. Paste your Apps Script Web App URL (it ends with /exec).');
 else if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(apiUrl)) {
   fail('config.js: API_URL must look like https://script.google.com/macros/s/XXXX/exec  (got: ' + apiUrl + ')');
 }
@@ -50,12 +50,9 @@ else if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.tes
 /* ---------- 2. inputs exist ---------- */
 PUBLIC_FILES.forEach((f) => { if (!fs.existsSync(path.join(ROOT, f))) fail('Missing file: ' + f); });
 
-/* ---------- 3. transform HTML ---------- */
-function stripDemo(html) {
-  return html.replace(/[ \t]*<script src="demo-api\.js"><\/script>\r?\n?/g, '');
-}
+/* ---------- 3. read HTML ---------- */
 const html = {};
-['index.html', 'rsvp.html'].forEach((f) => { if (fs.existsSync(path.join(ROOT, f))) html[f] = stripDemo(read(f)); });
+['index.html', 'rsvp.html'].forEach((f) => { if (fs.existsSync(path.join(ROOT, f))) html[f] = read(f); });
 
 /* ---------- 4. verify the output is CSP-clean ---------- */
 Object.keys(html).forEach((f) => {
