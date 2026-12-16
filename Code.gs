@@ -1072,7 +1072,7 @@ function ensureRsvpSheets_() {
   if (ev.getLastRow() < 2) {
     var row = new Array(ev.getLastColumn()).fill('');
     var seed = {
-      'Event Key': 'potbless-2026-12-19', 'Title': 'PotBless Christmas Party', 'Date': '2026-12-19',
+      'Event Key': 'potbless-2026-12-19', 'Title': 'White Christmas Party', 'Date': '2026-12-19',
       'RSVP Deadline': '2026-12-18 23:59', 'RSVP Cap': '', 'Buffer %': '15',
       'Food Categories': DEFAULT_CATEGORIES, 'Active': 'TRUE'
     };
