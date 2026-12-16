@@ -1477,12 +1477,43 @@
     icBreakout: 'CORE TEAM', icPostFellowship: 'Bro. Isagani Castillo'
   };
 
+  /* Custom programme: the leader sets every row (time, activity, person in charge, members / details).
+     Limits mirror Code.gs. The whole programme is saved as one Apps Script property, which holds about 9 KB. */
+  var CU_MAX = 40;
+  var CU_LIMITS = { t: 40, a: 160, i: 120, d: 200 };
+  var PROG_BYTES = 9000;
+  var customRows = [];
+
+  function cleanCustom(rows) {
+    if (!Array.isArray(rows)) return [];
+    return rows.slice(0, CU_MAX).map(function (r) {
+      r = r || {};
+      var o = {};
+      Object.keys(CU_LIMITS).forEach(function (k) {
+        o[k] = String(r[k] == null ? '' : r[k]).replace(/\s+/g, ' ').trim().slice(0, CU_LIMITS[k]);
+      });
+      return o;
+    });
+  }
+  function byteLen(s) {
+    var n = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c < 0x80) n += 1;
+      else if (c < 0x800) n += 2;
+      else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
+      else n += 3;
+    }
+    return n;
+  }
+
   function readProgramForm() {
     var p = {};
     PROG_FIELDS.forEach(function (f) {
       var n = $('p_' + f);
       p[f] = n ? n.value.trim() : '';
     });
+    p.customRows = cleanCustom(customRows);
     return p;
   }
   function fillProgramForm(data) {
@@ -1491,14 +1522,19 @@
       var n = $('p_' + f);
       if (n) n.value = data[f] || '';
     });
+    customRows = cleanCustom(data.customRows);
     applyProgType();
+    renderCustomEditor();
     renderRundown();
   }
   /* Show only the fields that belong to the chosen programme type. */
   function applyProgType() {
-    var xmas = $('p_progType').value === 'christmas';
+    var type = $('p_progType').value;
+    var xmas = type === 'christmas', custom = type === 'custom';
     Array.prototype.forEach.call(document.querySelectorAll('#form-program .prog-xmas'), function (n) { n.hidden = !xmas; });
-    Array.prototype.forEach.call(document.querySelectorAll('#form-program .prog-std'), function (n) { n.hidden = xmas; });
+    Array.prototype.forEach.call(document.querySelectorAll('#form-program .prog-custom'), function (n) { n.hidden = !custom; });
+    Array.prototype.forEach.call(document.querySelectorAll('#form-program .prog-std'), function (n) { n.hidden = xmas || custom; });
+    if (custom && !$('cu-rows').firstChild) renderCustomEditor();   // first time on this type: show the empty-state hint
   }
 
   /* Draft autosave: keeps unsaved programme edits in this browser. */
@@ -1550,6 +1586,7 @@
     var worshipLead = p.icPraiseWorship || p.icWorship || 'EXALT MOVEMENT';
     var hostStr = (p.host1 || 'HOSTS') + (p.host2 ? ' / ' + p.host2 : '');
     if (p.progType === 'christmas') return christmasSchedule(p);
+    if (p.progType === 'custom') return customSchedule(p);
     var rows = [
       { time: "7:00 – 8:00 AM\n(60 min)", act: "Volunteer's Huddle & Devotion\n(Dawn Watch / Morning Prayer)", ic: p.icHuddle, details: p.mbrHuddle },
       { time: "8:00 – 8:30 AM\n(30 min)", act: "Live Production Setup\n(Media · Mixer · Lights)", ic: p.icProduction, details: prod.join('\n') },
@@ -1631,7 +1668,133 @@
     });
   })();
 
-  function eventName(p) { return p.progType === 'christmas' ? "CHRISTMAS PARTY" : "MEN'S GATHERING"; }
+  function customSchedule(p) {
+    return cleanCustom(p.customRows).filter(function (r) { return r.t || r.a || r.i || r.d; }).map(function (r) {
+      return { time: r.t, act: r.a, ic: r.i, details: r.d };
+    });
+  }
+
+  /* ----- Custom programme editor: one card per row, with reorder / add / remove ----- */
+  var CU_FIELDS = [['t', 'Time', 'e.g. 9:15 – 9:35 AM'], ['a', 'Activity', 'What is happening'], ['i', 'Person in charge', 'e.g. Bro. Juan'], ['d', 'Members / details', 'Who is helping, notes']];
+
+  function customRowEl(r, i) {
+    var card = el('div', 'cu-row');
+    card.setAttribute('role', 'group');
+    card.setAttribute('aria-label', 'Row ' + (i + 1));
+    var head = el('div', 'cu-head');
+    head.appendChild(el('span', 'cu-num', 'Row ' + (i + 1)));
+    var tools = el('div', 'cu-btns');
+    [['up', '↑ Up', 'Move row ' + (i + 1) + ' up', i === 0],
+     ['down', '↓ Down', 'Move row ' + (i + 1) + ' down', i === customRows.length - 1],
+     ['add', '+ Below', 'Add a row below row ' + (i + 1), customRows.length >= CU_MAX],
+     ['del', 'Remove', 'Remove row ' + (i + 1), false]].forEach(function (b) {
+      var btn = el('button', 'btn-pill' + (b[0] === 'del' ? ' ghost' : ''), b[1]);
+      btn.type = 'button';
+      btn.setAttribute('data-act', b[0]);
+      btn.setAttribute('data-i', String(i));
+      btn.setAttribute('aria-label', b[2]);
+      btn.disabled = b[3];
+      tools.appendChild(btn);
+    });
+    head.appendChild(tools);
+    card.appendChild(head);
+    [[0, 1], [2, 3]].forEach(function (pair) {
+      var row = el('div', 'row');
+      pair.forEach(function (n) {
+        var f = CU_FIELDS[n];
+        var wrap = el('div', 'field');
+        var label = el('label', '', f[1]);
+        label.setAttribute('for', 'cu_' + f[0] + i);
+        var inp = document.createElement('input');
+        inp.type = 'text'; inp.id = 'cu_' + f[0] + i; inp.setAttribute('data-k', f[0]); inp.setAttribute('data-i', String(i));
+        inp.maxLength = CU_LIMITS[f[0]]; inp.autocomplete = 'off'; inp.placeholder = f[2];
+        inp.value = r[f[0]] || '';
+        wrap.appendChild(label);
+        wrap.appendChild(inp);
+        row.appendChild(wrap);
+      });
+      card.appendChild(row);
+    });
+    return card;
+  }
+
+  function customSize() { return byteLen(JSON.stringify(readProgramForm())); }
+  function updateCustomCount() {
+    var pct = Math.round(customSize() / PROG_BYTES * 100);
+    $('cu-count').textContent = customRows.length + ' of ' + CU_MAX + ' rows. Using ' + pct + '% of the space for a saved programme.' +
+      (pct > 100 ? ' Too long to save: shorten or remove some rows.' : '');
+  }
+
+  function renderCustomEditor(focus) {
+    var box = $('cu-rows');
+    box.innerHTML = '';
+    if (!customRows.length) box.appendChild(el('p', 'hint', 'No rows yet. Add one below, or start from the Standard or Christmas schedule.'));
+    customRows.forEach(function (r, i) { box.appendChild(customRowEl(r, i)); });
+    $('btn-cu-add').disabled = customRows.length >= CU_MAX;
+    updateCustomCount();
+    if (!focus) return;
+    var target = focus.btn ? box.querySelector('button[data-act="' + focus.btn + '"][data-i="' + focus.i + '"]:not(:disabled)') : null;
+    if (!target) target = $('cu_t' + focus.i);
+    if (target) target.focus();
+  }
+  function customChanged(focus) {
+    renderCustomEditor(focus);
+    renderRundown();
+    markDirty();
+  }
+
+  $('cu-rows').addEventListener('input', function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute('data-k');
+    if (!k) return;
+    var i = Number(e.target.getAttribute('data-i'));
+    if (customRows[i]) customRows[i][k] = e.target.value;
+    updateCustomCount();
+  });
+  $('cu-rows').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!b || b.disabled) return;
+    var i = Number(b.getAttribute('data-i')), act = b.getAttribute('data-act');
+    var blank = function () { return { t: '', a: '', i: '', d: '' }; };
+    if (act === 'up' && i > 0) {
+      customRows.splice(i - 1, 0, customRows.splice(i, 1)[0]);
+      customChanged({ btn: 'up', i: i - 1 });
+    } else if (act === 'down' && i < customRows.length - 1) {
+      customRows.splice(i + 1, 0, customRows.splice(i, 1)[0]);
+      customChanged({ btn: 'down', i: i + 1 });
+    } else if (act === 'add' && customRows.length < CU_MAX) {
+      customRows.splice(i + 1, 0, blank());
+      customChanged({ i: i + 1 });
+    } else if (act === 'del') {
+      var removed = customRows.splice(i, 1)[0];
+      customChanged({ i: Math.min(i, customRows.length - 1) });
+      toast('Removed row ' + (i + 1) + '.', 'info', { action: { label: 'Undo', fn: function () {
+        if (customRows.length < CU_MAX) { customRows.splice(i, 0, removed); customChanged({ i: i }); }
+      } }, ms: 8000 });
+    }
+  });
+  $('btn-cu-add').addEventListener('click', function () {
+    if (customRows.length >= CU_MAX) return;
+    customRows.push({ t: '', a: '', i: '', d: '' });
+    customChanged({ i: customRows.length - 1 });
+  });
+
+  function seedCustom(type) {
+    var hasText = customRows.some(function (r) { return r.t || r.a || r.i || r.d; });
+    if (hasText && !window.confirm('Replace the current custom rows with the ' + (type === 'christmas' ? 'Christmas' : 'Standard') + ' schedule?')) return;
+    var before = customRows.slice();
+    var p = readProgramForm();
+    p.progType = type;
+    var flat = function (s, sep) { return String(s || '').replace(/\s*\n\s*/g, sep); };
+    customRows = cleanCustom(buildSchedule(p).map(function (r) {
+      return { t: flat(r.time, ' '), a: flat(r.act, ' '), i: flat(r.ic, ' '), d: flat(r.details, ' · ') };
+    }));
+    customChanged({ i: 0 });
+    toast('Loaded ' + customRows.length + ' rows. Edit anything you like.', 'info', hasText ? { action: { label: 'Undo', fn: function () { customRows = before; customChanged(); } }, ms: 8000 } : undefined);
+  }
+  $('btn-cu-std').addEventListener('click', function () { seedCustom(''); });
+  $('btn-cu-xmas').addEventListener('click', function () { seedCustom('christmas'); });
+
+  function eventName(p) { return p.progType === 'christmas' ? "CHRISTMAS PARTY" : p.progType === 'custom' ? "PROGRAMME" : "MEN'S GATHERING"; }
 
   function renderRundown() {
     var p = readProgramForm();
@@ -1681,7 +1844,7 @@
   $('form-program').addEventListener('input', function () { applyProgType(); renderRundown(); markDirty(); });
 
   $('btn-prog-defaults').addEventListener('click', function () {
-    fillProgramForm(TEMPLATE_DEFAULTS);
+    fillProgramForm(Object.assign({}, TEMPLATE_DEFAULTS, { customRows: customRows }));   // keep any custom rows
     markDirty();
     toast('Loaded the standard MoveMent template sample values.', 'info');
   });
@@ -1699,6 +1862,11 @@
     if (btn.disabled || !leaderPin) return;
     var msg = $('prog-save-msg');
     msg.textContent = '';
+    if (customRows.length && customSize() > PROG_BYTES) {
+      msg.style.color = 'var(--danger)';
+      msg.textContent = 'The programme is too long to save. Shorten or remove some custom rows.';
+      return;
+    }
     setBusy(btn, true);
     rawApi('leaderSaveProgram', { pin: leaderPin, program: readProgramForm() }).then(function (res) {
       if (!res.ok) {

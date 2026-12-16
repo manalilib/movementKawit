@@ -472,6 +472,17 @@ fieldset.dg-set { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
 .act-title { font-weight: 700; font-size: .9rem; color: var(--text); margin-bottom: 8px; }
 .prog-save-bar { margin-top: 20px; }
 
+/* Custom programme editor */
+.cu-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+.cu-row { background: var(--surface-2); padding: 12px 14px 2px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+.cu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.cu-num { font-weight: 800; font-size: .85rem; color: var(--text); }
+.cu-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.cu-btns .btn-pill { min-height: 40px; padding: 6px 12px; }
+.btn-pill[disabled] { opacity: .45; cursor: not-allowed; }
+.cu-row input[type=text] { background: var(--surface); }
+.cu-add { margin: 4px 0 16px; }
+
 /* Rundown Paper & Schedule Sheet */
 .rundown-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .rundown-toolbar .btn { flex: 1; min-width: 180px; }

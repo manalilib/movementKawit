@@ -461,6 +461,7 @@
                 <select id="p_progType" name="progType">
                   <option value="">Standard (Men's Gathering)</option>
                   <option value="christmas">Christmas Party (no breakout, with games &amp; raffle)</option>
+                  <option value="custom">Custom (set every time, activity and person yourself)</option>
                 </select>
               </div>
               <div class="row">
@@ -706,6 +707,19 @@
               <legend><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Christmas Party: who is in charge</legend>
               <p class="hint" id="xmas-hint">The times and activities are fixed. Type the person or people in charge of each one. Leave a box empty to use the team name shown in grey. Event date, venue, hosts and speaker above still apply.</p>
               <div id="xmas-rows" aria-describedby="xmas-hint"></div>
+            </fieldset>
+
+            <!-- CUSTOM: every row is editable; rows are created by app.js -->
+            <fieldset class="prog-section prog-custom" hidden>
+              <legend><svg class="ic" aria-hidden="true"><use href="#i-clipboard"/></svg>Custom programme: you set everything</legend>
+              <p class="hint" id="cu-hint">Set each time, activity, person in charge and members or details yourself. Use the arrows to reorder, so you can change the flow on the day, then save. Event date, venue, hosts and speaker above still apply.</p>
+              <div class="cu-tools">
+                <button class="btn-pill" id="btn-cu-std" type="button">Start from the Standard schedule</button>
+                <button class="btn-pill" id="btn-cu-xmas" type="button">Start from the Christmas schedule</button>
+              </div>
+              <div id="cu-rows" aria-describedby="cu-hint"></div>
+              <p class="hint" id="cu-count" role="status" aria-live="polite"></p>
+              <button class="btn-pill accent cu-add" id="btn-cu-add" type="button">+ Add row at the end</button>
             </fieldset>
 
             <div class="prog-save-bar">
