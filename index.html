@@ -966,27 +966,30 @@
           <input id="invitedBy" name="invitedBy" type="text" maxlength="100" placeholder="Name of the person who invited you">
         </div>
 
-        <fieldset class="field dg-set">
-          <legend>Are you part of a DGroup? <span class="opt">(optional)</span></legend>
+        <fieldset class="field dg-set" id="dg-set">
+          <legend>Are you part of a DGroup? <span class="req">*</span></legend>
           <p class="hint" id="dg-hint">A DGroup is a small group that meets to grow in faith together.</p>
           <div class="dg-opts" role="radiogroup" aria-describedby="dg-hint">
             <label class="dg-opt"><input type="radio" name="dgroup" value="Yes"><span>Yes</span></label>
             <label class="dg-opt"><input type="radio" name="dgroup" value="No"><span>Not yet</span></label>
           </div>
+          <p class="err" id="err-dg-set" role="alert"></p>
         </fieldset>
 
         <div class="field" id="dg-leader-wrap" hidden>
-          <label for="dgroupLeader">Who is your DGroup leader? <span class="opt">(optional)</span></label>
+          <label for="dgroupLeader">Who is your DGroup leader? <span class="req">*</span></label>
           <input id="dgroupLeader" name="dgroupLeader" type="text" maxlength="100" placeholder="Name of your DGroup leader">
+          <p class="err" id="err-dgroupLeader" role="alert"></p>
         </div>
 
         <fieldset class="field dg-set" id="dg-join-wrap" hidden>
-          <legend>Would you like to join a DGroup? <span class="opt">(optional)</span></legend>
+          <legend>Would you like to join a DGroup? <span class="req">*</span></legend>
           <p class="hint" id="dg-join-hint">If yes, one of our leaders will reach out to you.</p>
           <div class="dg-opts" role="radiogroup" aria-describedby="dg-join-hint">
             <label class="dg-opt"><input type="radio" name="wantsDgroup" value="Yes"><span>Yes, please</span></label>
             <label class="dg-opt"><input type="radio" name="wantsDgroup" value="No"><span>Not right now</span></label>
           </div>
+          <p class="err" id="err-dg-join-wrap" role="alert"></p>
         </fieldset>
 
         <!-- honeypot: hidden from people, bots fill it -->

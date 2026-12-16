@@ -119,7 +119,7 @@ A Wheel-of-Names style draw that only leaders can open (it sits behind the leade
 
 **First Timers** is a log of everyone who registered for the first time (with mobile number, how they heard about MoveMent and who invited them). It has a **Follow-up Status** dropdown (To contact, Contacted, No answer, Invited to D-Group, Joined D-Group) and a **Follow-up Notes** column for your team.
 
-**DGroup question (first-time registration, optional):** *Are you part of a DGroup?* **Yes** asks for the DGroup leader's name. **Not yet** asks whether they would like to join one so the team can reach out. The answers are saved to both Members and First Timers (`Part of a DGroup?`, `DGroup Leader`, `Wants to Join a DGroup?`). The two new columns are appended to the right of existing ones when the next person registers, or when you run `setupSheets`. Skipping the question leaves them blank and never blocks registration.
+**DGroup question (first-time registration, required):** *Are you part of a DGroup?* **Yes** asks for the DGroup leader's name. **Not yet** asks whether they would like to join one so the team can reach out. The answers are saved to both Members and First Timers (`Part of a DGroup?`, `DGroup Leader`, `Wants to Join a DGroup?`). The two new columns are appended to the right of existing ones when the next person registers, or when you run `setupSheets`. The form will not submit until it is answered (and the leader's name or the join choice is filled in). The server itself still accepts a registration without it, so older queued registrations and other callers keep working; those rows just have the columns blank.
 
 **Events, RSVPs and Raffle Draws** are additive tabs created by `setupSheets` for the RSVP and raffle features. See the sections above.
 

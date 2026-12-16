@@ -342,8 +342,15 @@
     if (!d.lifeStage) bad('lifeStage', 'Please choose one.');
     if (!d.address) bad('address', 'Please enter your address.');
     if (!/^09\d{9}$/.test(normalizePhone(d.contact))) bad('contact', 'Enter a valid mobile number, e.g. 09171234567.');
+    if (!d.dgroup) bad('dg-set', 'Please choose one.');
+    else if (d.dgroup === 'Yes' && d.dgroupLeader.length < 2) bad('dgroupLeader', "Please enter your DGroup leader's name.");
+    else if (d.dgroup === 'No' && !d.wantsDgroup) bad('dg-join-wrap', 'Please choose one.');
     if (!d.consent) bad('consent', 'Please agree to continue.');
-    if (first) $(first).focus();
+    if (first) {
+      var t = $(first);
+      if (t.tagName === 'FIELDSET') t = t.querySelector('input');
+      t.focus();
+    }
     return ok;
   }
 
