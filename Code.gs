@@ -850,11 +850,52 @@ function leaderGetProgram_(d) {
   return { ok: true, program: getSavedProgram_(), stats: computeStats_() };
 }
 
+// Custom programme: every row is typed by the leader. Mirrors CU_MAX / CU_LIMITS in app.js.
+var CU_MAX_ = 40;
+var CU_LIMITS_ = { t: 40, a: 160, i: 120, d: 200 };
+var PROG_MAX_BYTES_ = 9000;   // an Apps Script property value holds about 9 KB
+
+function cleanCustomRows_(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.slice(0, CU_MAX_).map(function (r) {
+    r = r || {};
+    var o = {};
+    Object.keys(CU_LIMITS_).forEach(function (k) {
+      o[k] = String(r[k] == null ? '' : r[k]).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CU_LIMITS_[k]);
+    });
+    return o;
+  });
+}
+function byteLen_(s) {
+  var n = 0;
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    if (c < 0x80) n += 1;
+    else if (c < 0x800) n += 2;
+    else if (c >= 0xd800 && c <= 0xdbff) { n += 4; i++; }
+    else n += 3;
+  }
+  return n;
+}
+function customSchedule_(p) {
+  return cleanCustomRows_(p.customRows)
+    .filter(function (r) { return r.t || r.a || r.i || r.d; })
+    .map(function (r) {
+      // Sheet only: a leading = + - @ would be read as a formula, so keep it as text.
+      return [r.t, r.a, r.i, r.d].map(function (v) { return /^[=+\-@]/.test(v) ? "'" + v : v; });
+    });
+}
+
 function leaderSaveProgram_(d) {
   var denied = checkPin_(d.pin);
   if (denied) return denied;
   var prog = d.program || {};
-  props_().setProperty('CURRENT_PROGRAM_JSON', JSON.stringify(prog));
+  if (prog.customRows !== undefined) prog.customRows = cleanCustomRows_(prog.customRows);
+  var json = JSON.stringify(prog);
+  if (byteLen_(json) > PROG_MAX_BYTES_) {
+    return { ok: false, error: 'The programme is too long to save. Shorten or remove some custom rows.' };
+  }
+  props_().setProperty('CURRENT_PROGRAM_JSON', json);
   props_().setProperty('PROGRAM_UPDATED', Utilities.formatDate(new Date(), TZ, 'MMM d, yyyy h:mm a'));
 
   // Update the Program sheet with the formatted rundown
@@ -889,7 +930,8 @@ function syncProgramToSheet_(p) {
   setupProgramSheet_(sh);
 
   var xmas = p.progType === 'christmas';
-  var eventName = xmas ? "CHRISTMAS PARTY" : "MEN'S GATHERING";
+  var custom = p.progType === 'custom';
+  var eventName = xmas ? "CHRISTMAS PARTY" : custom ? "PROGRAMME" : "MEN'S GATHERING";
   var topic = p.topic || eventName;
   var venue = p.venue ? " | " + p.venue : "";
   var dateStr = p.eventDate ? " | " + p.eventDate : "";
@@ -948,6 +990,9 @@ function syncProgramToSheet_(p) {
   ];
   // Christmas Party: the fixed run-through replaces the standard rows.
   if (xmas) schedule = christmasSchedule_(p);
+  // Custom: exactly the rows the leader typed.
+  if (custom) schedule = customSchedule_(p);
+  if (!schedule.length) return;
 
   var rowStart = 6;
   sh.getRange(rowStart, 1, schedule.length, 4).setNumberFormat('@'); // keep typed text as text (no auto time or formula conversion)
