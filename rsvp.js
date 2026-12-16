@@ -3,8 +3,6 @@
 (function () {
   'use strict';
   var CFG = window.APP_CONFIG || {};
-  var DEMO = !CFG.API_URL;
-  if (DEMO) document.getElementById('demo-ribbon').hidden = false;
   var $ = function (id) { return document.getElementById(id); };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -60,7 +58,6 @@
 
   /* ---------- API (public: no passcode) ---------- */
   function rsvpApi(action, data) {
-    if (DEMO) return window.DEMO_API(action, data);
     var ctrl = new AbortController();
     var to = setTimeout(function () { ctrl.abort(); }, 25000);
     return fetch(CFG.API_URL, {
@@ -232,6 +229,7 @@
   /* ---------- start ---------- */
   function start() {
     show('rs-loading');
+    if (!CFG.API_URL) { $('rs-loading-msg').textContent = 'This page is not connected yet. API_URL is missing in config.js.'; return; }
     $('rs-loading-msg').textContent = 'Loading event details…';
     rsvpApi('rsvpInfo', {}).then(function (res) {
       if (!res || !res.ok) throw new Error('bad');

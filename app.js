@@ -1,8 +1,6 @@
 (function () {
   'use strict';
   var CFG = window.APP_CONFIG || {};
-  var DEMO = !CFG.API_URL;
-  if (DEMO) document.getElementById('demo-ribbon').hidden = false;   // never let a practice copy pass as the real thing
   var KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
   var SVGNS = 'http://www.w3.org/2000/svg';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -153,7 +151,6 @@
   /* ---------- API ---------- */
   function rawApi(action, data) {
     var pass = getPass();
-    if (DEMO) return window.DEMO_API(action, data, pass);
     var ctrl = new AbortController();
     var to = setTimeout(function () { ctrl.abort(); }, 25000);
     // text/plain avoids a CORS preflight, which Apps Script does not support.
@@ -266,8 +263,7 @@
   function showGate(msg) {
     show('gate');
     $('passcode').value = '';
-    $('err-passcode').textContent = msg || '';
-    if (DEMO) $('gate-lead').textContent = 'Demo mode: the passcode is 123456.';
+    $('err-passcode').textContent = msg || (CFG.API_URL ? '' : 'Not connected: API_URL is missing in config.js.');
   }
 
   function show(name) {
@@ -319,7 +315,6 @@
     (CFG.HEARD_ABOUT || []).forEach(function (s) {
       var o = document.createElement('option'); o.value = s; dl.appendChild(o);
     });
-    if (DEMO) toast('Demo mode: nothing is saved to Google Sheets yet.', 'info', { ms: 6000 });
   })();
 
   /* ---------- Registration ---------- */
@@ -1819,7 +1814,6 @@
   /* ---------- Start ---------- */
   seasonalTheme();
   updateBanner();
-  show(getPass() ? 'home' : 'gate');
-  if (!getPass() && DEMO) $('gate-lead').textContent = 'Demo mode: the passcode is 123456.';
+  if (getPass()) show('home'); else showGate();
   if (getPass()) flushQueue();
 })();

@@ -3,8 +3,8 @@
    Edit this file only. No other code changes are needed for these.
 ------------------------------------------------------------------- */
 window.APP_CONFIG = {
-  // Paste your Apps Script Web App URL here (ends with /exec).
-  // Leave empty ("") to run in DEMO MODE (fake data, nothing is saved).
+  // Paste your Apps Script Web App URL here (ends with /exec). The site needs it to work.
+  // Or leave this empty and build with: node tools/build.js --api-url=https://script.google.com/macros/s/XXXX/exec
   API_URL: "",
 
   // Options for the "Life Stage" dropdown. Edit to match your church's terms.
