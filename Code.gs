@@ -43,12 +43,13 @@ var FAIL_WINDOW_SECS = 600;    // 10 minutes
 // so you can reorder columns or paste your existing sheet. Missing ones are added at the end.
 var MEMBER_HEADERS = [
   'Member ID', 'Full Name', 'Age', 'Life Stage', 'Home Address', 'Contact Number',
-  'Part of a DGroup?', 'Date placed in D-Group', 'Are you a DGroup Leader?', 'DGroup Leader',
+  'Part of a DGroup?', 'Date placed in D-Group', 'Are you a DGroup Leader?', 'DGroup Leader', 'Wants to Join a DGroup?',
   'Church Affiliations', 'How Did You Hear About Movement', 'Who Invited You', 'Date Registered'
 ];
 var FIRST_TIMER_HEADERS = [
   'Timestamp', 'Member ID', 'Full Name', 'Age', 'Life Stage', 'Home Address',
   'Contact Number', 'Church Affiliations', 'How Did You Hear About Movement', 'Who Invited You',
+  'Part of a DGroup?', 'DGroup Leader', 'Wants to Join a DGroup?',
   'Follow-up Status', 'Follow-up Notes'
 ];
 
@@ -64,6 +65,7 @@ var ALIASES = {
   'date placed in d-group': 'Date placed in D-Group',
   'are you a dgroup leader?': 'Are you a DGroup Leader?',
   'dgroup leader': 'DGroup Leader',
+  'wants to join a dgroup?': 'Wants to Join a DGroup?',
   'church affiliations': 'Church Affiliations',
   'how did you hear about movement': 'How Did You Hear About Movement',
   'how did you heard about movement': 'How Did You Hear About Movement',
@@ -262,6 +264,10 @@ function registerMember_(d) {
       'Who Invited You': clean_(d.invitedBy, 100),
       'Date Registered': stamp
     };
+    var dg = dgroupFields_(d);
+    rec['Part of a DGroup?'] = dg.part;
+    rec['DGroup Leader'] = dg.leader;
+    rec['Wants to Join a DGroup?'] = dg.wants;
     var row = new Array(sh.getLastColumn()).fill('');
     Object.keys(rec).forEach(function (k) { if (h[k]) row[h[k] - 1] = rec[k]; });
     sh.appendRow(row);
@@ -281,6 +287,7 @@ function registerMember_(d) {
       'Church Affiliations': rec['Church Affiliations'],
       'How Did You Hear About Movement': rec['How Did You Hear About Movement'],
       'Who Invited You': rec['Who Invited You'],
+      'Part of a DGroup?': dg.part, 'DGroup Leader': dg.leader, 'Wants to Join a DGroup?': dg.wants,
       'Follow-up Status': 'To contact'
     };
     Object.keys(fvals).forEach(function (k) { if (fh[k]) frow[fh[k] - 1] = fvals[k]; });
@@ -453,6 +460,22 @@ function validateRegistration_(d) {
 }
 
 function v_name_(d) { return clean_(d.fullName, 100); }
+
+/**
+ * Optional DGroup answers from first-time registration. Anything unexpected becomes blank.
+ *  - part:   'Yes' | 'No' | ''
+ *  - leader: the DGroup leader's name, kept only when part is 'Yes'
+ *  - wants:  'Yes' | 'No' | '' (would they like to join one), kept only when part is 'No'
+ */
+function dgroupFields_(d) {
+  var yn = function (v) { v = String(v == null ? '' : v).trim().toLowerCase(); return v === 'yes' ? 'Yes' : (v === 'no' ? 'No' : ''); };
+  var part = yn(d.dgroup);
+  return {
+    part: part,
+    leader: part === 'Yes' ? clean_(d.dgroupLeader, 100) : '',
+    wants: part === 'No' ? yn(d.wantsDgroup) : ''
+  };
+}
 
 function findDuplicates_(list, name, digits) {
   var key = tokenKey_(name);
@@ -756,13 +779,18 @@ function leaderGetRoster_(d) {
 
   // First-timers and their follow-up status.
   var firstInfo = {};
+  var wantsDg = {};
   var ft = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(FIRST_TIMERS);
   if (ft && ft.getLastRow() >= 2) {
     var fh = headerMap_(ft);
     var fvals = ft.getRange(2, 1, ft.getLastRow() - 1, ft.getLastColumn()).getValues();
     fvals.forEach(function (r) {
       var id = String(r[fh['Member ID'] - 1]).trim().toUpperCase();
-      if (id) firstInfo[id] = String(r[fh['Follow-up Status'] - 1] || '').trim();
+      if (!id) return;
+      var st = String(r[fh['Follow-up Status'] - 1] || '').trim();
+      firstInfo[id] = st;
+      // Asked to join a DGroup and nobody has placed them in one yet.
+      if (String(r[fh['Wants to Join a DGroup?'] - 1] || '').trim() === 'Yes' && st !== 'Joined D-Group') wantsDg[id] = true;
     });
   }
 
@@ -786,6 +814,7 @@ function leaderGetRoster_(d) {
       checkedIn: !!r.checkedToday, time: r.timeToday, first: first,
       visits: visits, missed: pastCols.length >= 3 ? missed : 0,
       status: status,
+      wantsDgroup: !!wantsDg[key],
       followUp: (first && (status === '' || status === 'To contact' || status === 'No answer')) || (pastCols.length >= 3 && missed >= 3 && visits > 0)
     };
   });
