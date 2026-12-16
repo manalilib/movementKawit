@@ -840,8 +840,8 @@ function leaderSaveProgram_(d) {
 
 function setupProgramSheet_(sh) {
   sh.clear();
+  sh.setFrozenColumns(0);   // Sheets refuses to merge cells that span a frozen and a non-frozen column (A1:D1 below)
   sh.setFrozenRows(5);
-  sh.setFrozenColumns(1);
   sh.getRange('A1:D1').merge().setValue("MEN'S GATHERING PROGRAMME").setFontWeight('bold').setFontSize(16).setBackground('#1F3864').setFontColor('#FFFFFF').setHorizontalAlignment('center');
   sh.getRange('A2:D2').merge().setValue("CCF KAWIT MOVEMEN-T").setFontSize(11).setBackground('#2E75B6').setFontColor('#FFFFFF').setHorizontalAlignment('center');
   sh.getRange('A3:D3').merge().setValue("").setFontSize(10).setBackground('#DCE6F1').setFontColor('#1F3864').setHorizontalAlignment('center');
