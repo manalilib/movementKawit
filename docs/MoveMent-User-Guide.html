@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MoveMent Check-in: Easy Guide</title>
+<style>
+@font-face { font-family: "Montserrat"; font-weight: 400 800; src: url("../assets/fonts/montserrat-latin.woff2") format("woff2"); }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif; font-size: 12pt; line-height: 1.42; color: #14181c; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; padding: 13mm 16mm 14mm; position: relative; overflow: hidden; page-break-after: always; background: #fff; }
+.page:last-child { page-break-after: auto; }
+h1, h2, h3, p { margin: 0; }
+.top { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #17a8bd; padding-bottom: 8px; margin-bottom: 14px; font-size: 9.5pt; color: #5b6770; font-weight: 600; }
+.top b { color: #0b7285; letter-spacing: .08em; text-transform: uppercase; }
+.foot { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; font-size: 9pt; color: #5b6770; display: flex; justify-content: space-between; border-top: 1px solid #d5dde2; padding-top: 6px; }
+h2 { font-size: 20pt; font-weight: 800; line-height: 1.2; color: #0c0e11; margin-bottom: 4px; }
+h2 em { font-style: normal; color: #0b7285; }
+.sub { font-size: 11.5pt; color: #3d4a52; margin-bottom: 8px; }
+h3 { font-size: 13.5pt; font-weight: 800; color: #0b7285; margin: 10px 0 4px; }
+
+/* cover */
+.cover { background: #0c0e11; color: #fff; padding: 0; }
+.cover .band { height: 14mm; background: #17a8bd; }
+.cover .inner { padding: 22mm 20mm 0; text-align: center; }
+.cover .logos { display: flex; align-items: center; justify-content: center; gap: 14mm; }
+.cover .logos img.ccf { width: 46mm; height: 36mm; object-fit: cover; border-radius: 6px; }
+.cover .logos img.mv { width: 62mm; height: 62mm; object-fit: cover; }
+.cover h1 { font-size: 38pt; font-weight: 800; line-height: 1.12; margin: 20mm 0 6mm; letter-spacing: .01em; }
+.cover h1 span { color: #17a8bd; }
+.cover .tag { font-size: 16pt; color: #cfd8dd; font-weight: 500; }
+.cover .who { display: flex; gap: 8mm; justify-content: center; margin-top: 22mm; }
+.cover .who div { flex: 1; max-width: 70mm; border: 2px solid #17a8bd; border-radius: 14px; padding: 7mm 5mm; font-size: 13pt; font-weight: 700; }
+.cover .who small { display: block; font-weight: 500; font-size: 10.5pt; color: #cfd8dd; margin-top: 3px; }
+.cover .link { position: absolute; left: 20mm; right: 20mm; bottom: 20mm; background: #fff; color: #14181c; border-radius: 14px; padding: 6mm 7mm; text-align: left; }
+.cover .link b { color: #0b7285; font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; }
+.cover .link .line { border-bottom: 2px dashed #8a97a0; height: 11mm; margin-top: 3mm; }
+
+/* larger text for the pages everyone reads (2 to 5) */
+.page.big { font-size: 13.5pt; line-height: 1.48; }
+.page.big .sub { font-size: 12.5pt; }
+.page.big h2 { font-size: 22pt; }
+.page.big h3 { font-size: 15pt; margin-top: 12px; }
+.page.big .box { font-size: 12.5pt; padding: 8px 14px; margin: 9px 0; }
+.page.big .btn { font-size: 12.5pt; }
+.page.big table.q { font-size: 12.5pt; }
+.page.big table.q td { padding: 5px 10px; }
+.page.big .steps > li { padding-bottom: 9px; padding-left: 14mm; min-height: 11mm; }
+.page.big .steps > li::before { width: 9.5mm; height: 9.5mm; line-height: 9.5mm; font-size: 13.5pt; }
+.page.big ul { font-size: 13.5pt !important; }
+.page.big p { font-size: inherit; }
+
+/* steps */
+.steps { list-style: none; margin: 8px 0 0; padding: 0; counter-reset: s; }
+.steps > li { counter-increment: s; position: relative; padding: 1px 0 7px 13mm; min-height: 10mm; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 8.5mm; height: 8.5mm; border-radius: 50%; background: #0b7285; color: #fff; font-weight: 800; font-size: 12pt; text-align: center; line-height: 8.5mm; }
+.steps > li b { color: #0c0e11; }
+.btn { display: inline-block; background: #0b7285; color: #fff; font-weight: 700; padding: 0 9px; border-radius: 7px; font-size: 11pt; line-height: 1.35; white-space: nowrap; }
+.btn.alt { background: #0c0e11; }
+.btn.gh { background: #fff; color: #0b7285; border: 1.5px solid #0b7285; padding: 0 7px; }
+.field { display: inline-block; background: #eaf0f3; border: 1.5px solid #b8c4cb; border-radius: 7px; padding: 0 9px; font-weight: 600; font-size: 12pt; }
+.box { border-radius: 12px; padding: 6px 12px; margin: 7px 0; font-size: 11.5pt; line-height: 1.38; }
+.box b.t { display: block; font-size: 10.5pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1px; }
+.tip { background: #e6f6f9; border-left: 6px solid #17a8bd; }
+.tip b.t { color: #0b7285; }
+.warn { background: #fff4e0; border-left: 6px solid #d98a00; }
+.warn b.t { color: #8a5a00; }
+.ok { background: #e7f5ec; border-left: 6px solid #12703f; }
+.ok b.t { color: #12703f; }
+.pick { display: flex; gap: 8px; margin: 8px 0 12px; }
+.pick div { flex: 1; border: 2px solid #d5dde2; border-radius: 12px; padding: 7px 10px; font-size: 11.5pt; }
+.pick div b { display: block; font-size: 12.5pt; color: #0b7285; }
+.pill { display: inline-block; background: #0c0e11; color: #fff; font-size: 10pt; font-weight: 700; letter-spacing: .08em; padding: 2px 10px; border-radius: 999px; text-transform: uppercase; vertical-align: middle; }
+.pill.lead { background: #0b7285; }
+table.q { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 11pt; }
+table.q th { text-align: left; background: #0c0e11; color: #fff; padding: 4px 9px; font-size: 10.5pt; letter-spacing: .06em; text-transform: uppercase; }
+table.q td { padding: 4px 9px; border-bottom: 1px solid #d5dde2; vertical-align: top; }
+table.q tr:nth-child(even) td { background: #f3f6f8; }
+table.q td:first-child { font-weight: 700; width: 36%; color: #0b7285; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="band"></div>
+  <div class="inner">
+    <div class="logos">
+      <img class="ccf" src="../assets/CCF-Logo.jpg" alt="CCF logo">
+      <img class="mv" src="../assets/movement-logo.jpg" alt="MoveMent logo">
+    </div>
+    <h1>MoveMent<br><span>Check-in</span> Easy Guide</h1>
+    <p class="tag">How to sign in and register on your phone,<br>one simple step at a time.</p>
+    <div class="who">
+      <div>For everyone<small>Pages 2 to 5</small></div>
+      <div>For leaders<small>Pages 6 to 9</small></div>
+    </div>
+  </div>
+  <div class="link">
+    <b>Our web link</b>
+    <p style="font-size:11pt;color:#3d4a52;margin-top:2px">Ask the team to write the link here, or tape the QR code at the entrance.</p>
+    <div class="line"></div>
+  </div>
+</section>
+
+<!-- ============ PAGE 2: BEFORE YOU START ============ -->
+<section class="page big">
+  <div class="top"><b>For everyone</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>Before you <em>start</em></h2>
+  <p class="sub">This is a web page. There is nothing to download and no app to install.</p>
+
+  <h3>What you need</h3>
+  <ul style="margin:4px 0 0 0;padding-left:7mm;font-size:13pt">
+    <li>Your <b>phone</b> (any phone with internet).</li>
+    <li>The <b>web link</b> from the front of this guide.</li>
+    <li>Your <b>mobile number</b>, the one you gave us (starts with 09).</li>
+    <li>Today's <b>passcode</b>. Ask the team at the registration table.</li>
+  </ul>
+
+  <h3>Which button do I tap?</h3>
+  <p style="font-size:12pt;color:#3d4a52">When the page opens, you will see up to three big buttons. Pick the one that fits you.</p>
+  <div class="pick">
+    <div><b>I've Been Here Before</b>You came to MoveMent already. Go to page 3.</div>
+    <div><b>I'm New Here</b>This is your first time. Go to page 4.</div>
+    <div><b>I Pre-registered</b>You sent an RSVP before the event. Go to page 5.</div>
+  </div>
+  <p style="font-size:11.5pt;color:#5b6770">The third button only shows when there is an event taking RSVPs.</p>
+
+  <h3>First: the passcode</h3>
+  <ol class="steps">
+    <li>Open the web link. A page says <b>"Enter today's passcode"</b>.</li>
+    <li>Ask the registration table for the passcode. Type it in the box. It is usually 6 numbers, for example <span class="field">482915</span>.</li>
+    <li>Tap <span class="btn">Continue</span>.</li>
+  </ol>
+  <div class="box tip"><b class="t">Good to know</b>The passcode changes on each event. You only type it once while the page stays open.</div>
+  <div class="box warn"><b class="t">Wrong passcode?</b>Check the numbers and try again. If it keeps failing, wait a few minutes or ask a team member for help. Nobody is in trouble.</div>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 2</span></div>
+</section>
+
+<!-- ============ PAGE 3: RETURNING ============ -->
+<section class="page big">
+  <div class="top"><b>For everyone</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>I've <em>been here</em> before</h2>
+  <p class="sub">You are already in our list. Checking in takes less than a minute.</p>
+
+  <ol class="steps">
+    <li>On the first page, tap <span class="btn">I've Been Here Before</span>.</li>
+    <li>In the box, type <b>your name</b>. You can also type your <b>full mobile number</b> or your <b>Member ID</b> (it looks like <span class="field">CCFK-0001</span>).</li>
+    <li>Your name appears below. Tap the <span class="btn">Check in</span> button next to it.</li>
+    <li>A small window asks <b>"Check in as"</b> with your name. If it is you, tap <span class="btn">Confirm check-in</span>.</li>
+    <li>Done! You will see <b>"Welcome back!"</b> and <b>"You're checked in. Glad you're here."</b></li>
+  </ol>
+
+  <div class="box ok"><b class="t">Tapped by mistake?</b>Right after checking in you have <b>10 seconds</b> to tap <span class="btn gh">Undo check-in</span>. If you missed it, just tell a team member.</div>
+
+  <h3>If something looks different</h3>
+  <table class="q">
+    <tr><th>You see</th><th>What to do</th></tr>
+    <tr><td>"Is this you?"</td><td>We found a similar name. If it is you, tap <b>"That's me"</b>. This stops us from making a second record for you.</td></tr>
+    <tr><td>Your name is not in the list</td><td>Try your mobile number instead, or tap <span class="btn gh">Register as new</span>.</td></tr>
+    <tr><td>"You're already checked in"</td><td>All good. You do not need to do it again. Enjoy the day!</td></tr>
+    <tr><td>"Saved" with no internet</td><td>Your check-in is kept on your phone. It is sent by itself when the internet comes back.</td></tr>
+  </table>
+
+  <div class="box tip"><b class="t">Tip</b>Type only the first few letters of your name. The list shortens as you type.</div>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 3</span></div>
+</section>
+
+<!-- ============ PAGE 4: NEW ============ -->
+<section class="page big">
+  <div class="top"><b>For everyone</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>I'm <em>new</em> here</h2>
+  <p class="sub">Welcome! Registering takes about one minute. You are checked in at the same time.</p>
+
+  <ol class="steps">
+    <li>On the first page, tap <span class="btn alt">I'm New Here</span>.</li>
+    <li>Fill in the form. Boxes with a red <b style="color:#b3202c">*</b> must be answered:
+      <table class="q" style="margin-top:5px">
+        <tr><td>Full name *</td><td>For example, Juan Dela Cruz</td></tr>
+        <tr><td>Age *</td><td>Numbers only</td></tr>
+        <tr><td>Life stage *</td><td>Tap the box and choose from the list</td></tr>
+        <tr><td>Home address *</td><td>Barangay and city</td></tr>
+        <tr><td>Mobile number *</td><td>Starts with 09, for example 0917 123 4567</td></tr>
+        <tr><td>Church, how you heard, who invited you</td><td>Optional. You may skip these.</td></tr>
+      </table>
+    </li>
+    <li><b>DGroup question *</b>. A DGroup is a small group that meets to grow in faith together.
+      <ul style="margin:3px 0 0;padding-left:6mm;font-size:12pt">
+        <li>Tap <b>Yes</b> if you are in one, then type your DGroup leader's name.</li>
+        <li>Tap <b>Not yet</b> if you are not, then choose <b>Yes, please</b> if you would like to join one (a leader will reach out) or <b>Not right now</b>.</li>
+      </ul>
+    </li>
+    <li>Tick the small box to agree to the privacy note.</li>
+    <li>Tap <span class="btn">Register &amp; check in</span>.</li>
+  </ol>
+
+  <div class="box ok"><b class="t">You will see</b><b>"Welcome to MoveMent, [your name]!"</b> and your <b>MoveMent Pass</b>. It shows your name and your <b>Member ID</b> (for example CCFK-0001).</div>
+  <div class="box tip"><b class="t">Please keep your pass</b>Tap <span class="btn gh">Save as image</span> to keep it in your phone, or take a screenshot. Next time, use <b>I've Been Here Before</b> and type your name, mobile number or Member ID. Then tap <span class="btn">Done</span>.</div>
+  <div class="box warn"><b class="t">Red message under a box?</b>That box is missing or not correct. Fix it and tap the button again. Your answers stay on the screen.</div>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 4</span></div>
+</section>
+
+<!-- ============ PAGE 5: PRE-REGISTERED + RSVP ============ -->
+<section class="page big">
+  <div class="top"><b>For everyone</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>I <em>pre-registered</em> (RSVP)</h2>
+  <p class="sub">For special events, we ask you to tell us you are coming, so we can prepare enough food and seats.</p>
+
+  <h3>Before the event: send your RSVP</h3>
+  <ol class="steps">
+    <li>Open the <b>RSVP link</b> that the leaders shared with you. The page says <b>"You're invited!"</b></li>
+    <li>Type your <b>name</b> and <b>mobile number</b>. Enter how many <b>adults</b> (including you) and <b>kids</b> are coming.</li>
+    <li>Bringing food? Tap a food type (like Main or Dessert) and type the dish. This is optional. Tell us about any <b>allergies</b> too. Only the core leaders see it.</li>
+    <li>Tick the agree box. Tap <span class="btn">Send my RSVP</span>. You will see <b>"You're on the list!"</b></li>
+  </ol>
+  <div class="box tip"><b class="t">Need to change it?</b>Open the same link, send the form again with the <b>same mobile number</b>, or tap <span class="btn gh">Change my RSVP</span>. It updates your old one.</div>
+  <div class="box warn"><b class="t">"RSVP is closed"?</b>No problem. <b>Walk-ins are always welcome!</b> Just come and use <b>I'm New Here</b> or <b>I've Been Here Before</b>.</div>
+
+  <h3>On the day: check in</h3>
+  <ol class="steps">
+    <li>Open the check-in link and enter the passcode (page 2). Tap <span class="btn alt">I Pre-registered</span>.</li>
+    <li>Type the <b>mobile number</b> you used to RSVP. Tap <span class="btn">Find my RSVP</span>.</li>
+    <li>Use <b>+</b> and <b>&minus;</b> to say how many came with you today, including you. Tap <span class="btn">Check me in</span>.</li>
+  </ol>
+  <p style="font-size:12pt;color:#3d4a52">Number not found? Tap <b>"I've been here before"</b> or <b>"I'm new here"</b>, or try another number.</p>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 5</span></div>
+</section>
+
+<!-- ============ PAGE 6: LEADER UNLOCK + DASHBOARD ============ -->
+<section class="page">
+  <div class="top"><b>For leaders</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>Leader <em>access</em></h2>
+  <p class="sub"><span class="pill lead">Leaders only</span> &nbsp;Please do not share the leader PIN with anyone outside the core team.</p>
+
+  <h3>Open the Leader Hub</h3>
+  <ol class="steps">
+    <li>Open the web link. If it asks for the passcode, enter it (page 2).</li>
+    <li>Scroll to the very bottom and tap <span class="btn gh">Leader access</span> (small words at the bottom of the page).</li>
+    <li>Type your <b>Leader PIN</b> and tap <span class="btn">Unlock</span>.</li>
+  </ol>
+  <div class="box warn"><b class="t">Forgot the PIN, or "Too many wrong PIN attempts"?</b>Wait 10 minutes and try again. If you still cannot get in, ask the person who looks after the Google Sheet to set a new PIN.</div>
+
+  <h3>The six tabs</h3>
+  <p style="font-size:12pt;color:#3d4a52">After you unlock, you will see tabs across the top. Tap a tab to open it.</p>
+  <table class="q">
+    <tr><td>Dashboard</td><td>Who is here today, the event passcode, and the Leader PIN.</td></tr>
+    <tr><td>Attendance</td><td>The full list of members. Check people in, search, print.</td></tr>
+    <tr><td>RSVP</td><td>Who is coming, food sign-ups, allergies, who has not arrived.</td></tr>
+    <tr><td>Raffle</td><td>The raffle wheel for prizes.</td></tr>
+    <tr><td>Program Form</td><td>Type the programme, then save it.</td></tr>
+    <tr><td>Live Rundown</td><td>The finished programme, ready to print or send.</td></tr>
+  </table>
+
+  <h3>Dashboard: the event passcode</h3>
+  <ol class="steps">
+    <li>The <b>Event passcode</b> is shown in a box, marked <b>"Live at desk"</b>. This is what everyone types to check in.</li>
+    <li>Tap <span class="btn gh">Copy</span> to copy it, then paste it into your group chat. Or read it out at the registration table.</li>
+    <li>To make a new one, type it under <b>Change Event Passcode</b> (5 to 12 letters or numbers) or tap <span class="btn gh">Random</span>, then <span class="btn">Update Passcode</span>.</li>
+  </ol>
+  <div class="box tip"><b class="t">Changing the passcode</b>Everyone will be asked to enter the new one. Do it before the event starts, not during check-in.</div>
+  <p style="font-size:12pt">To change your own PIN, tap <b>Change Leader Master PIN</b> on the same tab. Type the new PIN twice (at least 6 characters) and tap <span class="btn gh">Save New PIN</span>.</p>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 6</span></div>
+</section>
+
+<!-- ============ PAGE 7: ATTENDANCE ============ -->
+<section class="page">
+  <div class="top"><b>For leaders</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>Attendance &amp; <em>checking in</em> for others</h2>
+  <p class="sub"><span class="pill lead">Leaders only</span> &nbsp;Use this at the desk for anyone who needs help with their phone.</p>
+
+  <h3>Check someone in</h3>
+  <ol class="steps">
+    <li>Tap the <b>Attendance</b> tab.</li>
+    <li>In the search box, type the person's <b>name</b> or <b>Member ID</b>.</li>
+    <li>Tap <span class="btn">Check in</span> on their row. Their time appears.</li>
+    <li>Wrong person? Tap <span class="btn gh">Undo</span> on the same row.</li>
+  </ol>
+
+  <h3>The filter buttons</h3>
+  <p style="font-size:12pt;color:#3d4a52">The round buttons above the list show a number. Tap one to see only those people.</p>
+  <table class="q">
+    <tr><td>Registered</td><td>Everyone in our list.</td></tr>
+    <tr><td>Checked in</td><td>People who are here today.</td></tr>
+    <tr><td>Not yet</td><td>Registered members who have not arrived.</td></tr>
+    <tr><td>First-timers</td><td>New people. A good list for welcoming them.</td></tr>
+    <tr><td>Wants a DGroup</td><td>New people who asked to join a DGroup, so a leader can reach out.</td></tr>
+    <tr><td>Follow-up</td><td>People who need a call or message from the team.</td></tr>
+  </table>
+  <p style="font-size:12pt;margin-top:8px">Along the top you can also tap <span class="btn gh">Refresh</span> for the latest list, <span class="btn gh">CSV</span> to save a spreadsheet file, or <span class="btn alt">Print / PDF</span> for a paper sheet. Phone numbers are partly hidden on the printed sheet to protect privacy.</p>
+
+  <h3>The RSVP tab</h3>
+  <ul style="margin:4px 0 0;padding-left:7mm;font-size:12.5pt">
+    <li>See how many are <b>Going</b>, <b>Cancelled</b>, have <b>Allergies</b>, and (on the event day) who has <b>Arrived</b> and who has <b>Not arrived</b>.</li>
+    <li>The <b>Food sign-ups</b> show how many dishes are covered in each food type.</li>
+    <li>Tap <span class="btn gh">Copy RSVP link</span> to share the RSVP page in your group chat.</li>
+    <li>Someone called or sent a message? Open <b>Add an RSVP by hand</b>, fill it in and tap <span class="btn">Add RSVP</span>. This works even after the deadline.</li>
+    <li>Under <b>Event settings</b> you can change the title, date, deadline and people limit, then tap <span class="btn">Save settings</span>.</li>
+    <li><b>Duplicate this event</b> makes the next event with the same settings.</li>
+  </ul>
+  <div class="box warn"><b class="t">Please be careful with allergies</b>The allergy list is for leaders only. Do not post it in a public chat.</div>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 7</span></div>
+</section>
+
+<!-- ============ PAGE 8: RAFFLE + PROGRAM ============ -->
+<section class="page">
+  <div class="top"><b>For leaders</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>The <em>Raffle</em> wheel</h2>
+  <p class="sub"><span class="pill lead">Leaders only</span> &nbsp;Picks winners fairly from the people who are here today.</p>
+
+  <ol class="steps">
+    <li>Tap the <b>Raffle</b> tab. The page says how many <b>names are in the draw</b>.</li>
+    <li>Under <b>Who is in the draw</b>, tick or untick the groups: people checked in today, extra adults or kids who came with an RSVP.</li>
+    <li>Need to add or remove someone? Type names in <b>Add names</b> (one per line). To keep people out, such as the core team, type them in <b>Leave out</b>.</li>
+    <li>Type the <b>Prize</b>, so it shows with each winner.</li>
+    <li>Tap the big <span class="btn">Spin</span> button. The winner appears on the wheel.</li>
+    <li>Winner not around? Tap <span class="btn gh">Winner not here? Redraw</span>. Spin again for the next prize.</li>
+  </ol>
+  <div class="box tip"><b class="t">Show it on a big screen</b>Tap <span class="btn alt">TV mode</span> to fill the screen. Tap <span class="btn gh">Exit TV mode</span> to come back.</div>
+  <div class="box ok"><b class="t">Save the winners</b>Tap <span class="btn gh">Save to Sheet</span> to keep the list in Google Sheets. <span class="btn gh">Start a new raffle</span> clears the winners, so tap it twice, only when you are sure.</div>
+
+  <h2 style="margin-top:14px">Planning the <em>programme</em></h2>
+  <p class="sub"><span class="pill lead">Leaders only</span> &nbsp;Set the schedule for the day. You can change it even during the event.</p>
+  <ol class="steps">
+    <li>Tap <b>Program Form</b>. Choose a <b>Programme type</b>: <b>Standard</b> (the usual gathering), <b>Christmas Party</b> (fixed schedule) or <b>Custom</b> (you decide everything).</li>
+    <li>Fill in the date, venue, topic, hosts and speaker. Type who is in charge of each part.</li>
+    <li>Tap <span class="btn">Save Programme to Google Sheet</span>. Wait for the green message that starts with <b>"Saved."</b></li>
+  </ol>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 8</span></div>
+</section>
+
+<!-- ============ PAGE 9: CUSTOM + RUNDOWN ============ -->
+<section class="page">
+  <div class="top"><b>For leaders</b><span>CCF Kawit &middot; MoveMent</span></div>
+  <h2>Change the flow: <em>Custom</em> programme</h2>
+  <p class="sub"><span class="pill lead">Leaders only</span> &nbsp;Use this when the schedule needs to change, or when you want to freestyle.</p>
+
+  <ol class="steps">
+    <li>In <b>Program Form</b>, set <b>Programme type</b> to <b>Custom</b>.</li>
+    <li>Tap <span class="btn gh">Start from the Standard schedule</span> or <span class="btn gh">Start from the Christmas schedule</span> to copy in a ready list. Or tap <span class="btn alt">+ Add row at the end</span> to start empty.</li>
+    <li>Each row has four boxes: <b>Time</b>, <b>Activity</b>, <b>Person in charge</b> and <b>Members / details</b>. Type whatever you want.</li>
+    <li>Use the small buttons on each row:
+      <table class="q" style="margin-top:5px">
+        <tr><td>&uarr; Up / &darr; Down</td><td>Move the row earlier or later in the schedule.</td></tr>
+        <tr><td>+ Below</td><td>Add a new row right under this one.</td></tr>
+        <tr><td>Remove</td><td>Delete the row. Tap <b>Undo</b> within a few seconds if it was a mistake.</td></tr>
+      </table>
+    </li>
+    <li>Tap <span class="btn">Save Programme to Google Sheet</span> when you are done.</li>
+  </ol>
+  <div class="box tip"><b class="t">Good to know</b>You can have up to 40 rows. Empty rows are skipped. A small note shows how much space is left. If it says <b>"Too long to save"</b>, shorten some text or remove a row.</div>
+  <div class="box warn"><b class="t">Your draft is kept on this phone</b>Unsaved changes stay on the phone you typed on. Unlock the Leader Hub again on that phone and your draft comes back ("Restored your unsaved draft"). Nobody else sees it until you tap <b>Save</b>.</div>
+
+  <h2 style="margin-top:12px">Live <em>Rundown</em></h2>
+  <p class="sub">The finished schedule, ready to share.</p>
+  <ul style="margin:2px 0 0;padding-left:7mm;font-size:12.5pt">
+    <li>Tap the <b>Live Rundown</b> tab to see the schedule as a table.</li>
+    <li><span class="btn alt">Print / Export PDF</span> makes a paper copy or a PDF file.</li>
+    <li><span class="btn">Copy Text Rundown for Chat</span> copies the schedule. Paste it into Messenger or Viber.</li>
+  </ul>
+
+  <h3>When you are finished</h3>
+  <p style="font-size:12.5pt">Tap <span class="btn gh">Lock and Exit Leader Hub</span> at the very bottom of the Leader Hub, so nobody else can use your phone to open the Leader Hub.</p>
+
+  <div class="box ok" style="text-align:center;margin-top:12px"><b class="t">Thank you for serving!</b>MoveMent &middot; Moving men to Christ</div>
+
+  <div class="foot"><span>MoveMent Check-in Easy Guide</span><span>Page 9</span></div>
+</section>
+
+</body>
+</html>
