@@ -119,6 +119,7 @@ function doPost(e) {
       case 'registerMember': return json_(registerMember_(data));
       case 'checkIn':        return json_(checkIn_(data));
       case 'undoCheckIn':    return json_(undoCheckIn_(data));
+      case 'updateMember':   return json_(updateMember_(data));
       case 'todayStats':     return json_(todayStats_());
       case 'rsvpLookup':     return json_(rsvpLookup_(data));
       default:               return json_({ ok: false, error: 'Unknown action.' });
@@ -316,6 +317,8 @@ function checkIn_(d) {
       out.undoToken = issueUndoToken_(out.memberId);
       bustCaches_();
     }
+    // Gaps in the record: hand back a short-lived token so this device can fill them in (see updateMember_).
+    if (out.ok && out.missing && out.missing.length) out.updateToken = issueUpdateToken_(out.memberId);
     if (rid && out.ok) cachePutJson_('rid_' + rid, out, 21600);
     return out;
   } finally { lock.releaseLock(); }
@@ -333,11 +336,11 @@ function checkInCore_(id, groupSize) {
   var existing = sh.getRange(rec.row, col).getDisplayValue();
   if (String(existing).trim()) {
     arrivalHook_(rec.id, rec.contactDigits, groupSize);
-    return { ok: true, status: 'already', name: rec.name, memberId: rec.id, time: String(existing).trim(), date: displayDate_(now) };
+    return { ok: true, status: 'already', name: rec.name, memberId: rec.id, time: String(existing).trim(), date: displayDate_(now), missing: missingFields_(rec) };
   }
   var time = markAttendance_(sh, rec.row, now);
   arrivalHook_(rec.id, rec.contactDigits, groupSize);
-  return { ok: true, status: 'checked-in', name: rec.name, memberId: rec.id, time: time, date: displayDate_(now) };
+  return { ok: true, status: 'checked-in', name: rec.name, memberId: rec.id, time: time, date: displayDate_(now), missing: missingFields_(rec) };
 }
 
 /** Clears today's attendance cell for one member. Caller must hold the script lock. */
@@ -373,6 +376,113 @@ function issueUndoToken_(memberId) {
   var token = Utilities.getUuid();
   CacheService.getScriptCache().put('undo_' + token, memberId, 120);
   return token;
+}
+
+/* ============================ PROFILE COMPLETION ============================
+ * After a check-in, a member whose record has gaps is asked to fill them in (the website shows a short
+ * form). Rules, so this can never be used to tamper with records:
+ *  - it needs the one-time-style token that the check-in itself returned (15 minutes, tied to that Member ID);
+ *  - it only writes fields that are actually missing. Anything already on file is never changed here.
+ * Required details match first-time registration: age, life stage, address, mobile, DGroup answer
+ * (plus the leader's name when "Yes", unless the person is flagged as a DGroup leader; plus "would you like
+ * to join one" when "No").
+ */
+var UPDATE_TOKEN_SECS = 900;
+var UPDATE_COLS_ = {
+  age: 'Age', lifeStage: 'Life Stage', address: 'Home Address', contact: 'Contact Number',
+  dgroup: 'Part of a DGroup?', dgroupLeader: 'DGroup Leader', wantsDgroup: 'Wants to Join a DGroup?'
+};
+
+function issueUpdateToken_(memberId) {
+  var token = Utilities.getUuid();
+  CacheService.getScriptCache().put('upd_' + token, memberId, UPDATE_TOKEN_SECS);
+  return token;
+}
+
+/** 'yes'/'YES'/'Y' to 'Yes', 'no'/'N' to 'No', anything else to ''. */
+function ynValue_(v) {
+  v = String(v == null ? '' : v).trim().toLowerCase();
+  return (v === 'yes' || v === 'y') ? 'Yes' : ((v === 'no' || v === 'n') ? 'No' : '');
+}
+
+/**
+ * Which required details are missing for a member record (as built by readMembers_).
+ * partOverride lets updateMember_ ask "what else is needed if they answer Yes / No right now?".
+ */
+function missingFields_(rec, partOverride) {
+  var out = [];
+  var age = Number(rec.age);
+  if (!(isFinite(age) && age >= 1 && age <= 120)) out.push('age');
+  if (!String(rec.lifeStage == null ? '' : rec.lifeStage).trim()) out.push('lifeStage');
+  if (!String(rec.address == null ? '' : rec.address).trim()) out.push('address');
+  if (!isValidMobile_(rec.contactDigits)) out.push('contact');
+  var rawPart = String(rec.dgroup == null ? '' : rec.dgroup).trim();
+  var have = ynValue_(rawPart);
+  var answered = rawPart !== '';          // free text such as "nextgen" counts as an answer and is never overwritten
+  var part = have || (answered ? '' : partOverride) || '';
+  if (!answered) out.push('dgroup');
+  if (part === 'Yes') {
+    var named = String(rec.dgroupLeader == null ? '' : rec.dgroupLeader).trim();
+    if (!named && ynValue_(rec.isLeader) !== 'Yes') out.push('dgroupLeader');   // a DGroup leader has no leader above them to name
+  } else if (part === 'No') {
+    if (!ynValue_(rec.wants)) out.push('wantsDgroup');
+  }
+  return out;
+}
+
+function updateMember_(d) {
+  var token = clean_(d.token, 60);
+  var id = token ? CacheService.getScriptCache().get('upd_' + token) : '';
+  if (!id) return { ok: false, error: 'This has timed out. Please check in again to update your details.' };
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var rows = loadMembers_(true);
+    var rec = rows.list.filter(function (r) { return r.id.toUpperCase() === String(id).toUpperCase(); })[0];
+    if (!rec) return { ok: false, error: 'Member not found.' };
+
+    var need = missingFields_(rec, ynValue_(d.dgroup));
+    var has = function (k) { return need.indexOf(k) >= 0; };
+    var set = {};
+
+    if (has('age') && String(d.age == null ? '' : d.age).trim() !== '') {
+      var a = Number(d.age);
+      if (!isFinite(a) || a < 1 || a > 120 || Math.floor(a) !== a) return { ok: false, error: 'Please enter a valid age.' };
+      set.age = a;
+    }
+    if (has('lifeStage') && clean_(d.lifeStage, 60)) set.lifeStage = clean_(d.lifeStage, 60);
+    if (has('address') && clean_(d.address, 200)) set.address = clean_(d.address, 200);
+    if (has('contact') && String(d.contact == null ? '' : d.contact).trim() !== '') {
+      var p = normalizePhone_(d.contact);
+      if (!isValidMobile_(p)) return { ok: false, error: 'Please enter a valid mobile number, e.g. 09171234567.' };
+      set.contact = p;
+    }
+    if (has('dgroup') && ynValue_(d.dgroup)) set.dgroup = ynValue_(d.dgroup);
+    if (has('dgroupLeader') && clean_(d.dgroupLeader, 100).length >= 2) set.dgroupLeader = clean_(d.dgroupLeader, 100);
+    if (has('wantsDgroup') && ynValue_(d.wantsDgroup)) set.wantsDgroup = ynValue_(d.wantsDgroup);
+
+    var keys = Object.keys(set);
+    if (!keys.length) return { ok: false, error: 'Please fill in at least one of the details, or choose Not now.' };
+
+    var sh = rows.sheet;
+    var h = headerMap_(sh);
+    keys.forEach(function (k) {
+      var cell = sh.getRange(rec.row, h[UPDATE_COLS_[k]]);
+      if (k === 'contact') cell.setNumberFormat('@');
+      cell.setValue(set[k]);
+    });
+    bustCaches_();
+
+    var merged = {
+      age: set.age !== undefined ? set.age : rec.age,
+      lifeStage: set.lifeStage || rec.lifeStage, address: set.address || rec.address,
+      contactDigits: set.contact || rec.contactDigits,
+      dgroup: set.dgroup || rec.dgroup, dgroupLeader: set.dgroupLeader || rec.dgroupLeader,
+      isLeader: rec.isLeader, wants: set.wantsDgroup || rec.wants
+    };
+    return { ok: true, saved: keys, stillMissing: missingFields_(merged) };
+  } finally { lock.releaseLock(); }
 }
 
 function leaderCheckIn_(d) {
@@ -540,6 +650,9 @@ function readMembers_(sh, h) {
       list.push({
         row: i + 2, id: id, name: name, nameWords: normName_(name).split(' '),
         age: r[h['Age'] - 1], lifeStage: r[h['Life Stage'] - 1],
+        address: r[h['Home Address'] - 1],
+        dgroup: r[h['Part of a DGroup?'] - 1], dgroupLeader: r[h['DGroup Leader'] - 1],
+        isLeader: r[h['Are you a DGroup Leader?'] - 1], wants: r[h['Wants to Join a DGroup?'] - 1],
         contactDigits: normalizePhone_(r[h['Contact Number'] - 1]),
         checkedToday: today ? !!String(today[i][0]).trim() : false,
         timeToday: today ? String(today[i][0]).trim() : ''
@@ -1066,6 +1179,9 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('MoveMent Admin')
     .addItem('Set leader PIN', 'menuSetLeaderPin')
     .addItem('Set event passcode', 'menuSetPasscode')
+    .addSeparator()
+    .addItem('Import members: preview (adds nobody)', 'menuImportPreview')
+    .addItem('Import members: add them to Members', 'menuImportMembers')
     .addToUi();
 }
 
@@ -1099,6 +1215,158 @@ function menuSetPasscode() {
   storePasscode_(code);
   ui.alert('The event passcode is now: ' + code);
 }
+
+/* ============================ MEMBER IMPORT ============================
+ * One-time migration from the old attendance spreadsheet.
+ *  1. Paste the old sheet (header row included) into a tab named "Import". Headers are matched by name.
+ *  2. Menu "MoveMent Admin" > "Import members: preview" shows what would happen and changes nothing.
+ *  3. "Import members: add them to Members" appends the new people. It never edits or deletes an existing
+ *     member, and it skips anyone whose name is already in Members (or repeated in Import). A shared mobile
+ *     number alone is not a duplicate (couples and families share one); those are counted and added.
+ * Old attendance columns (headers like 29-AUG-2026 with TRUE) become attendance marks ("Present").
+ * Gaps are left blank: members are asked to fill them in at their next check-in (see PROFILE COMPLETION).
+ */
+var IMPORT_SHEET = 'Import';
+
+function importCore_(apply) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var src = ss.getSheetByName(IMPORT_SHEET);
+  if (!src || src.getLastRow() < 2) return { ok: false, error: 'Paste the old sheet into a tab named "' + IMPORT_SHEET + '" first (header row included).' };
+
+  var heads = src.getRange(1, 1, 1, src.getLastColumn()).getValues()[0];
+  var col = {}, dates = [];
+  heads.forEach(function (t, i) {
+    var k = dateKey_(t);
+    if (k) { dates.push({ key: k, i: i }); return; }
+    var canon = ALIASES[String(t).trim().toLowerCase()];
+    if (canon && col[canon] === undefined) col[canon] = i;
+  });
+  if (col['Full Name'] === undefined) return { ok: false, error: 'The Import tab needs a "Full name" column.' };
+
+  var data = src.getRange(2, 1, src.getLastRow() - 1, src.getLastColumn()).getValues();
+  var members = loadMembers_(true);       // callers hold the script lock (see the two menu functions)
+  var seenName = {}, seenPhone = {};
+  members.list.forEach(function (m) { seenName[tokenKey_(m.name)] = 1; if (m.contactDigits) seenPhone[m.contactDigits] = 1; });
+
+  var cell = function (r, name) { return col[name] === undefined ? '' : r[col[name]]; };
+  var out = [], skipped = { blank: 0, duplicate: 0 }, fixed = { phone: 0, lifeStage: 0, dgroup: 0 }, sharedPhone = 0, gaps = {};
+  var bump = function (k) { gaps[k] = (gaps[k] || 0) + 1; };
+
+  data.forEach(function (r) {
+    var name = clean_(cell(r, 'Full Name'), 100);
+    if (!name) { skipped.blank++; return; }
+
+    var phone = '';
+    var rawPhone = cell(r, 'Contact Number');
+    var part = String(typeof rawPhone === 'number' ? Math.round(rawPhone) : rawPhone).split(/[\/,;]/)[0];
+    phone = normalizePhone_(part);
+    if (!isValidMobile_(phone)) phone = '';
+    else if (typeof rawPhone === 'number') fixed.phone++;      // a number cell had lost its leading 0
+
+    // Same name means the same person. A shared mobile number alone does not: couples and families share one.
+    var key = tokenKey_(name);
+    if (seenName[key]) { skipped.duplicate++; return; }
+    seenName[key] = 1;
+    if (phone) { if (seenPhone[phone]) sharedPhone++; seenPhone[phone] = 1; }
+
+    var age = Number(cell(r, 'Age'));
+    age = (isFinite(age) && age >= 1 && age <= 120 && Math.floor(age) === age) ? age : '';
+    var ls = clean_(cell(r, 'Life Stage'), 60);
+    if (ls && ls.charAt(0) !== ls.charAt(0).toUpperCase()) { ls = ls.charAt(0).toUpperCase() + ls.slice(1); fixed.lifeStage++; }   // "married" to "Married"; the rest is left as typed
+    var dgRaw = clean_(cell(r, 'Part of a DGroup?'), 100);
+    var dg = ynValue_(dgRaw) || dgRaw;                          // free text such as "nextgen" is kept as written
+    if (dg !== dgRaw) fixed.dgroup++;
+    var lead = ynValue_(cell(r, 'Are you a DGroup Leader?')) || clean_(cell(r, 'Are you a DGroup Leader?'), 20);
+    var placed = cell(r, 'Date placed in D-Group');
+    if (Object.prototype.toString.call(placed) === '[object Date]') placed = Utilities.formatDate(placed, TZ, 'yyyy-MM-dd');
+
+    var rec = {
+      'Full Name': name, 'Age': age, 'Life Stage': ls, 'Home Address': clean_(cell(r, 'Home Address'), 200), 'Contact Number': phone,
+      'Part of a DGroup?': dg, 'Date placed in D-Group': clean_(placed, 40), 'Are you a DGroup Leader?': lead,
+      'DGroup Leader': clean_(cell(r, 'DGroup Leader'), 100),
+      'Church Affiliations': clean_(cell(r, 'Church Affiliations'), 120),
+      'How Did You Hear About Movement': clean_(cell(r, 'How Did You Hear About Movement'), 120),
+      'Who Invited You': clean_(cell(r, 'Who Invited You'), 100)
+    };
+    missingFields_({ age: age, lifeStage: ls, address: rec['Home Address'], contactDigits: phone, dgroup: dg,
+      dgroupLeader: rec['DGroup Leader'], isLeader: lead, wants: '' }).forEach(bump);
+    var marks = {};
+    dates.forEach(function (d) { var v = r[d.i]; if (v === true || String(v).trim().toUpperCase() === 'TRUE') marks[d.key] = 'Present'; });
+    out.push({ rec: rec, marks: marks });
+  });
+
+  // Only dates somebody was marked present on become columns. An empty future column would count as a missed event for everyone.
+  var used = {};
+  out.forEach(function (o) { Object.keys(o.marks).forEach(function (k) { used[k] = 1; }); });
+  var usedDates = dates.filter(function (d) { return used[d.key]; });
+
+  var summary = { ok: true, read: data.length, toAdd: out.length, skipped: skipped, fixed: fixed, gaps: gaps, sharedPhone: sharedPhone,
+    attendanceMarks: out.reduce(function (n, o) { return n + Object.keys(o.marks).length; }, 0),
+    dateColumns: usedDates.length, dateColumnsEmpty: dates.length - usedDates.length };
+  if (!apply || !out.length) return summary;
+
+  var sh = members.sheet;
+  var h = headerMap_(sh);
+  var dateCol = {};
+  usedDates.forEach(function (d) { dateCol[d.key] = ensureDateColumn_(sh, d.key); });
+  var width = sh.getLastColumn();
+  var next = maxIdNumber_(members.list.map(function (m) { return [m.id]; })) + 1;
+  var stamp = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+  var rows = out.map(function (o) {
+    var row = new Array(width).fill('');
+    o.rec['Member ID'] = formatId_(next++);
+    o.rec['Date Registered'] = 'Imported ' + stamp;
+    Object.keys(o.rec).forEach(function (k) { if (h[k]) row[h[k] - 1] = o.rec[k]; });
+    Object.keys(o.marks).forEach(function (k) { row[dateCol[k] - 1] = o.marks[k]; });
+    return row;
+  });
+  var start = sh.getLastRow() + 1;
+  if (start + rows.length - 1 > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), start + rows.length - sh.getMaxRows());
+  if (h['Contact Number']) sh.getRange(start, h['Contact Number'], rows.length, 1).setNumberFormat('@');
+  if (h['Member ID']) sh.getRange(start, h['Member ID'], rows.length, 1).setNumberFormat('@');
+  sh.getRange(start, 1, rows.length, width).setValues(rows);
+  bustCaches_();
+  summary.added = rows.length;
+  return summary;
+}
+
+function importText_(s, applied) {
+  if (!s.ok) return s.error;
+  var g = Object.keys(s.gaps).map(function (k) { return k + ': ' + s.gaps[k]; }).join(', ') || 'none';
+  return (applied ? 'Added ' + s.added + ' members.' : 'Preview only. No members were added.') +
+    '\n\nRows read: ' + s.read + '\nNew members' + (applied ? ' added' : ' to add') + ': ' + s.toAdd +
+    '\nSkipped (no name): ' + s.skipped.blank + '\nSkipped (same name already in Members, or repeated): ' + s.skipped.duplicate +
+    '\nAdded anyway, mobile number shared with another person: ' + s.sharedPhone +
+    '\nMobile numbers repaired (lost leading 0): ' + s.fixed.phone + '\nLife stages tidied (e.g. married to Married): ' + s.fixed.lifeStage +
+    '\nDGroup answers tidied (e.g. YES to Yes): ' + s.fixed.dgroup + '\nAttendance marks ' + (applied ? 'written' : 'to write') + ': ' + s.attendanceMarks +
+    ' (' + s.dateColumns + ' date columns' + (s.dateColumnsEmpty ? '; ' + s.dateColumnsEmpty + ' empty date column(s) not created' : '') +
+    ')\n\nPeople who will be asked for a detail at their next check-in\n(a person can appear under more than one): ' + g;
+}
+
+function menuImportPreview() {
+  var ui = SpreadsheetApp.getUi();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try { ui.alert(importText_(importCore_(false), false)); }
+  catch (e) { ui.alert('Could not read the sheets. Run setupSheets() first, then try again.'); }
+  finally { lock.releaseLock(); }
+}
+
+function menuImportMembers() {
+  var ui = SpreadsheetApp.getUi();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var pre = importCore_(false);
+    if (!pre.ok || !pre.toAdd) { ui.alert(importText_(pre, false)); return; }
+    var go = ui.alert('Add ' + pre.toAdd + ' members to the Members tab?', 'Existing members are never changed. Run the preview first if you have not. Tip: File > Version history > Name current version, so you can go back.', ui.ButtonSet.YES_NO);
+    if (go !== ui.Button.YES) return;
+    ui.alert(importText_(importCore_(true), true));
+  } catch (e) {
+    ui.alert('The import could not finish. Nothing may have been added, so check the Members tab before running it again.');
+  } finally { lock.releaseLock(); }
+}
+
 
 /* ============================ EVENT RSVP ============================
  * Additive feature. Tabs: "Events" (one row per event, one Active) and "RSVPs".
