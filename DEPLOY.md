@@ -30,6 +30,8 @@ Nothing secret is ever published on the website. The event passcode and the lead
 
 > **Every time you change `Code.gs` later:** Deploy → **Manage deployments** → pencil icon → Version: **New version** → Deploy. Saving alone does nothing. The URL stays the same.
 
+> **Importing your old member list?** See *Moving your old attendance spreadsheet into Members* in `README.md`. Deploy the new `Code.gs` **and** rebuild and re-upload the site first, so the "Update my details" card works for the imported people.
+
 ---
 
 ## Part B. Put the website online

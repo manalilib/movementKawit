@@ -125,6 +125,32 @@ A Wheel-of-Names style draw that only leaders can open (it sits behind the leade
 
 **Event blasts:** the `Contact Number` column in **Members** is stored as clean `09XXXXXXXXX` text, so you can copy it straight into your SMS/Messenger broadcast tool. Only message people who agreed to it. The registration consent line covers this for new sign-ups. Older records you imported may not have given that consent.
 
+### Moving your old attendance spreadsheet into Members (one time)
+
+1. In the Google Sheet, add a tab named **Import**. Open your old Excel file, copy the member sheet **with its header row**, and paste it into **Import** at cell A1.
+2. Reload the Sheet and choose **MoveMent Admin → Import members: preview (adds nobody)**. It shows counts only. Check them. Nothing is written.
+3. Name a restore point: **File → Version history → Name current version**.
+4. Choose **MoveMent Admin → Import members: add them to Members**, then confirm.
+
+What it does:
+- Columns are matched by header name (`Full name`, `Age`, `Life Stage`, `Home Address`, `Contact Number`, `Part of a DGroup?`, `Date placed in D-Group`, `Are you a DGroup Leader?`, `Dgroup Leader`). A **Full name** column is required. Rows with no name are skipped.
+- **Existing members are never edited or deleted.** Anyone whose name is already in **Members** (in any word order or capitalisation), or repeated in **Import**, is skipped. Running it twice adds nobody the second time. A mobile number shared by two people (couples, families) is **not** treated as a duplicate.
+- Mobile numbers that Excel stored as numbers (and so lost their leading 0) are repaired to `09XXXXXXXXX`. Invalid numbers are left blank. If a cell holds two numbers, the first is used.
+- `married` becomes `Married`, `YES`/`yes` become `Yes`, `NO` becomes `No`. Other free text (for example `nextgen`) is kept exactly as written. Ages must be whole numbers from 1 to 120, otherwise blank.
+- Old date columns such as `29-AUG-2026` become attendance columns. A `TRUE` cell becomes `Present` (the old file had no times). A date column with no `TRUE` in it is **not** created, because an empty column would count as a missed event for everyone.
+- New members get Member IDs continuing from the highest one in **Members**, and `Date Registered` reads `Imported <date and time>`. Imported members have no MoveMent Pass yet, so they check in by searching their name.
+- Nothing is guessed. Anything missing stays blank, and the member is asked for it at their next check-in (below).
+
+### "Update my details" after check-in
+
+When someone checks in online and their record has gaps, the done screen shows a short **Update my details** card. It only asks for what is missing among: age, life stage, address, mobile number, the DGroup answer, the DGroup leader's name (when they answered Yes and are not themselves a leader) and "would you like to join one" (when they answered No). **Not now** skips it.
+
+- It only fills blanks. It never changes a value that is already on file, so it cannot be used to edit someone's record.
+- It needs the passcode and a short-lived code (15 minutes, one member) that the check-in itself hands back.
+- An answer such as `nextgen` in `Part of a DGroup?` counts as answered and is left alone.
+- Offline (queued) check-ins do not show the card. The person is asked at their next online check-in.
+- Newly registered people are never asked, because the registration form already requires these details.
+
 ## Customising
 
 - **Colours:** top of `styles.css` (`--primary`, etc.). The teal comes from the CCF logo.
