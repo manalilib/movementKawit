@@ -6,7 +6,7 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   var $ = function (id) { return document.getElementById(id); };
-  var screens = ['gate', 'leader', 'home', 'prereg', 'new', 'return', 'dupe', 'done'];
+  var screens = ['gate', 'leader', 'home', 'prereg', 'new', 'return', 'dupe', 'update', 'done'];
   var current = 'gate';
   var leaderPin = '';   // kept in memory only while the leader screen is unlocked
   var pendingPayload = null;
@@ -300,6 +300,7 @@
     $('notfound').hidden = true;
     pendingPayload = null;
     pendingGroup = 0;
+    resetUpdate();
     resetPrereg();
     // At the kiosk the next person should be able to type straight away.
     show(KIOSK && getPass() ? 'return' : 'home');
@@ -310,6 +311,7 @@
     var ls = $('lifeStage');
     (CFG.LIFE_STAGES || []).forEach(function (s) {
       var o = el('option', '', s); o.value = s; ls.appendChild(o);
+      var u = el('option', '', s); u.value = s; $('u-lifeStage').appendChild(u);
     });
     var dl = $('heard-list');
     (CFG.HEARD_ABOUT || []).forEach(function (s) {
@@ -585,7 +587,8 @@
       closeSheet(true);
       showSuccess({
         kind: res.status === 'already' ? 'already' : 'back',
-        name: res.name, memberId: res.memberId, time: res.time, date: res.date, undoToken: res.undoToken
+        name: res.name, memberId: res.memberId, time: res.time, date: res.date, undoToken: res.undoToken,
+        missing: res.missing, updateToken: res.updateToken
       });
     }).catch(function (err) {
       if (err && err.auth) { closeSheet(true); return; }
@@ -727,7 +730,7 @@
     $('err-prereg').textContent = '';
     api('checkIn', payload).then(function (r) {
       if (!r.ok) { $('err-prereg').textContent = r.error || 'Check-in failed. Please try again.'; return; }
-      showSuccess({ kind: r.status === 'already' ? 'already' : 'back', name: r.name, memberId: r.memberId, time: r.time, date: r.date, undoToken: r.undoToken });
+      showSuccess({ kind: r.status === 'already' ? 'already' : 'back', name: r.name, memberId: r.memberId, time: r.time, date: r.date, undoToken: r.undoToken, missing: r.missing, updateToken: r.updateToken });
     }).catch(function (err) {
       if (err && err.auth) return;
       enqueue('checkIn', payload, p.name);
@@ -820,6 +823,8 @@
     ci.innerHTML = '';
     ci.appendChild(icon(soft ? 'info' : 'check'));
     $('done-id').hidden = o.kind !== 'new';
+    updateCtx = (o.updateToken && o.missing && o.missing.length) ? { token: o.updateToken, missing: o.missing } : null;
+    $('done-update').hidden = !updateCtx;
 
     if (o.kind === 'new') {
       title.textContent = 'Welcome to MoveMent, ' + first + '!';
@@ -857,6 +862,92 @@
       tick();
     } else { note.hidden = true; }
   }
+
+  /* ---------- Complete your details (after a check-in, when the member's record has gaps) ---------- */
+  var updateCtx = null;       // { token, missing[] } handed back by the check-in
+  var UPD_PLAIN = ['age', 'lifeStage', 'address', 'contact'];
+
+  function resetUpdate() {
+    updateCtx = null;
+    $('form-update').reset();
+    $('done-update').hidden = true;
+  }
+  function updNeeds(k) { return !!updateCtx && updateCtx.missing.indexOf(k) >= 0; }
+  /* DGroup follow-up questions: "Yes" asks for the leader, "Not yet" asks if they would like to join one. */
+  function syncUpdDg() {
+    var v = $('form-update').elements.dgroup.value;
+    $('u-dg-leader-wrap').hidden = !(updNeeds('dgroupLeader') || (updNeeds('dgroup') && v === 'Yes'));
+    $('u-dg-join-wrap').hidden = !(updNeeds('wantsDgroup') || (updNeeds('dgroup') && v === 'No'));
+  }
+  function openUpdate() {
+    if (!updateCtx) return;
+    clearErrors();
+    $('err-update').textContent = '';
+    $('form-update').reset();
+    UPD_PLAIN.forEach(function (k) { $('u-' + k + '-wrap').hidden = !updNeeds(k); });
+    $('u-dg-set').hidden = !updNeeds('dgroup');
+    syncUpdDg();
+    show('update');
+    setTimeout(function () {
+      var f = $('form-update').querySelector('.field:not([hidden]) input, .field:not([hidden]) select');
+      if (f) f.focus();
+    }, 120);
+  }
+  function readUpdate() {
+    var f = $('form-update');
+    var g = function (n) { return (f.elements[n].value || '').trim().replace(/\s+/g, ' '); };
+    return {
+      age: g('age'), lifeStage: g('lifeStage'), address: g('address'), contact: g('contact'),
+      dgroup: f.elements.dgroup.value || '', dgroupLeader: g('dgroupLeader'), wantsDgroup: f.elements.wantsDgroup.value || ''
+    };
+  }
+  /* Only the fields that are showing are checked, and all of them are needed. "Not now" skips the lot. */
+  function validateUpdate(d) {
+    clearErrors();
+    var ok = true, first = null;
+    function bad(id, msg) { fieldError(id, msg); ok = false; if (!first) first = id; }
+    if (!$('u-age-wrap').hidden) {
+      var a = Number(d.age);
+      if (!d.age || !isFinite(a) || a < 1 || a > 120 || Math.floor(a) !== a) bad('u-age', 'Enter a valid age.');
+    }
+    if (!$('u-lifeStage-wrap').hidden && !d.lifeStage) bad('u-lifeStage', 'Please choose one.');
+    if (!$('u-address-wrap').hidden && !d.address) bad('u-address', 'Please enter your address.');
+    if (!$('u-contact-wrap').hidden && !/^09\d{9}$/.test(normalizePhone(d.contact))) bad('u-contact', 'Enter a valid mobile number, e.g. 09171234567.');
+    if (!$('u-dg-set').hidden && !d.dgroup) bad('u-dg-set', 'Please choose one.');
+    if (!$('u-dg-leader-wrap').hidden && d.dgroupLeader.length < 2) bad('u-dgroupLeader', "Please enter your DGroup leader's name.");
+    if (!$('u-dg-join-wrap').hidden && !d.wantsDgroup) bad('u-dg-join-wrap', 'Please choose one.');
+    if (first) {
+      var t = $(first);
+      if (t.tagName === 'FIELDSET') t = t.querySelector('input');
+      t.focus();
+    }
+    return ok;
+  }
+  $('btn-upd-open').addEventListener('click', openUpdate);
+  $('btn-upd-skip').addEventListener('click', resetAll);
+  $('form-update').addEventListener('change', function (e) { if (e.target && e.target.name === 'dgroup') syncUpdDg(); });
+  $('form-update').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('btn-upd-save');
+    if (btn.disabled || !updateCtx) return;
+    var d = readUpdate();
+    $('err-update').textContent = '';
+    if (!validateUpdate(d)) return;
+    var payload = { token: updateCtx.token };
+    UPD_PLAIN.forEach(function (k) { if (!$('u-' + k + '-wrap').hidden) payload[k] = d[k]; });
+    if (!$('u-dg-set').hidden) payload.dgroup = d.dgroup;
+    if (!$('u-dg-leader-wrap').hidden) payload.dgroupLeader = d.dgroupLeader;
+    if (!$('u-dg-join-wrap').hidden) payload.wantsDgroup = d.wantsDgroup;
+    setBusy(btn, true);
+    api('updateMember', payload).then(function (res) {
+      if (!res.ok) { $('err-update').textContent = res.error || 'Could not save. Please try again.'; return; }
+      toast('Thank you! Your details are saved.', 'success');
+      resetAll();
+    }).catch(function (err) {
+      if (err && err.auth) return;
+      $('err-update').textContent = "We couldn't reach the server. Please try again, or tap Not now.";
+    }).finally(function () { setBusy(btn, false); });
+  });
 
   /* ---------- MoveMent Pass (QR + save + share) ---------- */
   function drawQr(canvas, text, size) {

@@ -1088,12 +1088,84 @@
         <p class="idcard-note pass-note">Keep this pass. Show the QR or type your Member ID to check in next time.</p>
       </div>
 
+      <!-- Shown after a check-in when the member's record has gaps (see updateMember on the server) -->
+      <div class="upd-card" id="done-update" hidden>
+        <p class="upd-title">A few details are missing from your record.</p>
+        <p class="hint">It takes less than a minute and helps us look after you.</p>
+        <button class="btn primary" id="btn-upd-open" type="button">Update my details</button>
+      </div>
+
       <p class="muted" id="done-time"></p>
       <button class="btn ghost undo-btn" id="btn-undo" type="button" hidden>
         <svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span id="undo-label">Undo check-in</span>
       </button>
       <button class="btn primary" id="btn-done" type="button">Done</button>
       <p class="muted" id="kiosk-note" hidden></p>
+    </section>
+
+    <!-- COMPLETE YOUR DETAILS (only the fields that are missing are shown) -->
+    <section class="screen" id="screen-update" aria-labelledby="h-update" hidden>
+      <h2 id="h-update" tabindex="-1">Complete your details</h2>
+      <p class="lead">Just the ones we're missing. Fields marked <span class="req">*</span> are needed.</p>
+
+      <form id="form-update" novalidate>
+        <div class="field" id="u-age-wrap" hidden>
+          <label for="u-age">Age <span class="req">*</span></label>
+          <input id="u-age" name="age" type="number" inputmode="numeric" min="1" max="120" placeholder="e.g. 28">
+          <p class="err" id="err-u-age" role="alert"></p>
+        </div>
+
+        <div class="field" id="u-lifeStage-wrap" hidden>
+          <label for="u-lifeStage">Life stage <span class="req">*</span></label>
+          <select id="u-lifeStage" name="lifeStage"><option value="">Select…</option></select>
+          <p class="err" id="err-u-lifeStage" role="alert"></p>
+        </div>
+
+        <div class="field" id="u-address-wrap" hidden>
+          <label for="u-address">Home address <span class="req">*</span></label>
+          <input id="u-address" name="address" type="text" autocomplete="street-address" maxlength="200" placeholder="Barangay, City">
+          <p class="err" id="err-u-address" role="alert"></p>
+        </div>
+
+        <div class="field" id="u-contact-wrap" hidden>
+          <label for="u-contact">Mobile number <span class="req">*</span></label>
+          <input id="u-contact" name="contact" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="09XX XXX XXXX">
+          <p class="hint">We'll use it to follow up and to send you updates about upcoming events.</p>
+          <p class="err" id="err-u-contact" role="alert"></p>
+        </div>
+
+        <fieldset class="field dg-set" id="u-dg-set" hidden>
+          <legend>Are you part of a DGroup? <span class="req">*</span></legend>
+          <p class="hint" id="u-dg-hint">A DGroup is a small group that meets to grow in faith together.</p>
+          <div class="dg-opts" role="radiogroup" aria-describedby="u-dg-hint">
+            <label class="dg-opt"><input type="radio" name="dgroup" value="Yes"><span>Yes</span></label>
+            <label class="dg-opt"><input type="radio" name="dgroup" value="No"><span>Not yet</span></label>
+          </div>
+          <p class="err" id="err-u-dg-set" role="alert"></p>
+        </fieldset>
+
+        <div class="field" id="u-dg-leader-wrap" hidden>
+          <label for="u-dgroupLeader">Who is your DGroup leader? <span class="req">*</span></label>
+          <input id="u-dgroupLeader" name="dgroupLeader" type="text" maxlength="100" placeholder="Name of your DGroup leader">
+          <p class="err" id="err-u-dgroupLeader" role="alert"></p>
+        </div>
+
+        <fieldset class="field dg-set" id="u-dg-join-wrap" hidden>
+          <legend>Would you like to join a DGroup? <span class="req">*</span></legend>
+          <p class="hint" id="u-dg-join-hint">If yes, one of our leaders will reach out to you.</p>
+          <div class="dg-opts" role="radiogroup" aria-describedby="u-dg-join-hint">
+            <label class="dg-opt"><input type="radio" name="wantsDgroup" value="Yes"><span>Yes, please</span></label>
+            <label class="dg-opt"><input type="radio" name="wantsDgroup" value="No"><span>Not right now</span></label>
+          </div>
+          <p class="err" id="err-u-dg-join-wrap" role="alert"></p>
+        </fieldset>
+
+        <p class="err form-err" id="err-update" role="alert"></p>
+        <button class="btn primary" id="btn-upd-save" type="submit">
+          <span class="btn-label">Save my details</span><span class="spinner" aria-hidden="true"></span>
+        </button>
+        <button class="btn ghost" id="btn-upd-skip" type="button">Not now</button>
+      </form>
     </section>
 
   </main>

@@ -472,6 +472,11 @@ fieldset.dg-set { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
 .act-title { font-weight: 700; font-size: .9rem; color: var(--text); margin-bottom: 8px; }
 .prog-save-bar { margin-top: 20px; }
 
+/* "Complete your details" prompt after check-in */
+.upd-card { background: var(--surface-2); border-left: 4px solid var(--primary); border-radius: 12px; padding: 14px 16px; margin: 14px 0; text-align: left; }
+.upd-card .upd-title { font-weight: 800; margin: 0 0 2px; }
+.upd-card .btn { margin-top: 10px; }
+
 /* Custom programme editor */
 .cu-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
 .cu-row { background: var(--surface-2); padding: 12px 14px 2px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
