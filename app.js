@@ -425,7 +425,6 @@
     var info = el('span', 'person-info');
     info.appendChild(el('span', 'person-name', p.name));
     var meta = [];
-    if (p.age) meta.push('Age ' + p.age);
     if (p.lifeStage) meta.push(p.lifeStage);
     if (p.maskedContact) meta.push(p.maskedContact);
     meta.push(p.memberId);
@@ -538,7 +537,6 @@
     $('sheet-avatar').textContent = initials(p.name);
     $('sheet-name').textContent = p.name;
     var meta = [];
-    if (p.age) meta.push('Age ' + p.age);
     if (p.lifeStage) meta.push(p.lifeStage);
     meta.push(p.memberId);
     $('sheet-meta').textContent = meta.join(' · ');
