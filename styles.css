@@ -477,7 +477,7 @@ fieldset.dg-set { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
 .upd-card .upd-title { font-weight: 800; margin: 0 0 2px; }
 .upd-card .btn { margin-top: 10px; }
 
-/* Custom programme editor */
+/* Custom program editor */
 .cu-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
 .cu-row { background: var(--surface-2); padding: 12px 14px 2px; border-radius: 12px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
 .cu-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -696,7 +696,7 @@ fieldset.dg-set { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
 .draft-state:empty { display: none; }
 .draft-state.saved { color: var(--success); }
 
-/* Print Specific Rules for Programme Schedule */
+/* Print Specific Rules for Program Schedule */
 @media print {
   body * { visibility: hidden; }
   .skip, .hero, .foot, .toast-host, .net-banner, .sheet, .sheet-backdrop, .leader-tabs, .rundown-toolbar, .lock-out,

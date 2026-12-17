@@ -1528,7 +1528,7 @@
     switchLeaderTab('overview');
   }
 
-  /* ---------- Leader Hub: programme builder ---------- */
+  /* ---------- Leader Hub: program builder ---------- */
   var PROG_FIELDS = [
     'progType',
     'eventDate', 'venue', 'topic', 'host1', 'host2', 'icSpeaker',
@@ -1566,8 +1566,8 @@
     icBreakout: 'CORE TEAM', icPostFellowship: 'Bro. Isagani Castillo'
   };
 
-  /* Custom programme: the leader sets every row (time, activity, person in charge, members / details).
-     Limits mirror Code.gs. The whole programme is saved as one Apps Script property, which holds about 9 KB. */
+  /* Custom program: the leader sets every row (time, activity, person in charge, members / details).
+     Limits mirror Code.gs. The whole program is saved as one Apps Script property, which holds about 9 KB. */
   var CU_MAX = 40;
   var CU_LIMITS = { t: 40, a: 160, i: 120, d: 200 };
   var PROG_BYTES = 9000;
@@ -1616,7 +1616,7 @@
     renderCustomEditor();
     renderRundown();
   }
-  /* Show only the fields that belong to the chosen programme type. */
+  /* Show only the fields that belong to the chosen program type. */
   function applyProgType() {
     var type = $('p_progType').value;
     var xmas = type === 'christmas', custom = type === 'custom';
@@ -1626,7 +1626,7 @@
     if (custom && !$('cu-rows').firstChild) renderCustomEditor();   // first time on this type: show the empty-state hint
   }
 
-  /* Draft autosave: keeps unsaved programme edits in this browser. */
+  /* Draft autosave: keeps unsaved program edits in this browser. */
   var DRAFT_KEY = 'ccf_prog_draft_v1';
   var dirty = false;
   var draftTimer = null;
@@ -1763,7 +1763,7 @@
     });
   }
 
-  /* ----- Custom programme editor: one card per row, with reorder / add / remove ----- */
+  /* ----- Custom program editor: one card per row, with reorder / add / remove ----- */
   var CU_FIELDS = [['t', 'Time', 'e.g. 9:15 – 9:35 AM'], ['a', 'Activity', 'What is happening'], ['i', 'Person in charge', 'e.g. Bro. Juan'], ['d', 'Members / details', 'Who is helping, notes']];
 
   function customRowEl(r, i) {
@@ -1810,7 +1810,7 @@
   function customSize() { return byteLen(JSON.stringify(readProgramForm())); }
   function updateCustomCount() {
     var pct = Math.round(customSize() / PROG_BYTES * 100);
-    $('cu-count').textContent = customRows.length + ' of ' + CU_MAX + ' rows. Using ' + pct + '% of the space for a saved programme.' +
+    $('cu-count').textContent = customRows.length + ' of ' + CU_MAX + ' rows. Using ' + pct + '% of the space for a saved program.' +
       (pct > 100 ? ' Too long to save: shorten or remove some rows.' : '');
   }
 
@@ -1883,7 +1883,7 @@
   $('btn-cu-std').addEventListener('click', function () { seedCustom(''); });
   $('btn-cu-xmas').addEventListener('click', function () { seedCustom('christmas'); });
 
-  function eventName(p) { return p.progType === 'christmas' ? "CHRISTMAS PARTY" : p.progType === 'custom' ? "PROGRAMME" : "MEN'S GATHERING"; }
+  function eventName(p) { return p.progType === 'christmas' ? "CHRISTMAS PARTY" : p.progType === 'custom' ? "PROGRAM" : "MEN'S GATHERING"; }
 
   function renderRundown() {
     var p = readProgramForm();
@@ -1893,7 +1893,7 @@
     $('rd-topic-display').textContent = topic.toUpperCase();
     $('rd-speaker-display').textContent = p.icSpeaker ? "Speaker: " + p.icSpeaker : "CCF KAWIT MOVEMEN-T";
     $('rd-meta-display').textContent = eventName(p) + venue + dateStr;
-    $('rd-hosts-display').textContent = "PROGRAMME HOSTS: " + (p.host1 || "—") + (p.host2 ? " & " + p.host2 : "");
+    $('rd-hosts-display').textContent = "PROGRAM HOSTS: " + (p.host1 || "—") + (p.host2 ? " & " + p.host2 : "");
 
     var tbody = $('rundown-tbody');
     tbody.innerHTML = '';
@@ -1938,11 +1938,11 @@
     toast('Loaded the standard MoveMent template sample values.', 'info');
   });
   $('btn-prog-clear').addEventListener('click', function () {
-    if (!window.confirm('Clear every field in the programme form?')) return;
+    if (!window.confirm('Clear every field in the program form?')) return;
     var before = readProgramForm();
     fillProgramForm({});
     markDirty();
-    toast('Cleared the programme form.', 'info', { action: { label: 'Undo', fn: function () { fillProgramForm(before); markDirty(); } }, ms: 8000 });
+    toast('Cleared the program form.', 'info', { action: { label: 'Undo', fn: function () { fillProgramForm(before); markDirty(); } }, ms: 8000 });
   });
 
   $('form-program').addEventListener('submit', function (e) {
@@ -1953,19 +1953,19 @@
     msg.textContent = '';
     if (customRows.length && customSize() > PROG_BYTES) {
       msg.style.color = 'var(--danger)';
-      msg.textContent = 'The programme is too long to save. Shorten or remove some custom rows.';
+      msg.textContent = 'The program is too long to save. Shorten or remove some custom rows.';
       return;
     }
     setBusy(btn, true);
     rawApi('leaderSaveProgram', { pin: leaderPin, program: readProgramForm() }).then(function (res) {
       if (!res.ok) {
-        msg.textContent = res.error || 'Could not save the programme.';
+        msg.textContent = res.error || 'Could not save the program.';
         msg.style.color = 'var(--danger)';
         if (res.code === 'PIN' || res.code === 'LOCKED') resetLeader();
         return;
       }
       msg.style.color = 'var(--success)';
-      msg.textContent = 'Saved. Programme synced to Google Sheet (' + (res.updated || 'now') + ').';
+      msg.textContent = 'Saved. Program synced to Google Sheet (' + (res.updated || 'now') + ').';
       $('prog-last-saved').textContent = 'Last synced to Google Sheet: ' + (res.updated || 'Just now');
       clearDraft();
       setDraftState('All changes saved.', true);

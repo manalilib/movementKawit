@@ -963,7 +963,7 @@ function leaderGetProgram_(d) {
   return { ok: true, program: getSavedProgram_(), stats: computeStats_() };
 }
 
-// Custom programme: every row is typed by the leader. Mirrors CU_MAX / CU_LIMITS in app.js.
+// Custom program: every row is typed by the leader. Mirrors CU_MAX / CU_LIMITS in app.js.
 var CU_MAX_ = 40;
 var CU_LIMITS_ = { t: 40, a: 160, i: 120, d: 200 };
 var PROG_MAX_BYTES_ = 9000;   // an Apps Script property value holds about 9 KB
@@ -1006,7 +1006,7 @@ function leaderSaveProgram_(d) {
   if (prog.customRows !== undefined) prog.customRows = cleanCustomRows_(prog.customRows);
   var json = JSON.stringify(prog);
   if (byteLen_(json) > PROG_MAX_BYTES_) {
-    return { ok: false, error: 'The programme is too long to save. Shorten or remove some custom rows.' };
+    return { ok: false, error: 'The program is too long to save. Shorten or remove some custom rows.' };
   }
   props_().setProperty('CURRENT_PROGRAM_JSON', json);
   props_().setProperty('PROGRAM_UPDATED', Utilities.formatDate(new Date(), TZ, 'MMM d, yyyy h:mm a'));
@@ -1025,7 +1025,7 @@ function setupProgramSheet_(sh) {
   sh.clear();
   sh.setFrozenColumns(0);   // Sheets refuses to merge cells that span a frozen and a non-frozen column (A1:D1 below)
   sh.setFrozenRows(5);
-  sh.getRange('A1:D1').merge().setValue("MEN'S GATHERING PROGRAMME").setFontWeight('bold').setFontSize(16).setBackground('#1F3864').setFontColor('#FFFFFF').setHorizontalAlignment('center');
+  sh.getRange('A1:D1').merge().setValue("MEN'S GATHERING PROGRAM").setFontWeight('bold').setFontSize(16).setBackground('#1F3864').setFontColor('#FFFFFF').setHorizontalAlignment('center');
   sh.getRange('A2:D2').merge().setValue("CCF KAWIT MOVEMEN-T").setFontSize(11).setBackground('#2E75B6').setFontColor('#FFFFFF').setHorizontalAlignment('center');
   sh.getRange('A3:D3').merge().setValue("").setFontSize(10).setBackground('#DCE6F1').setFontColor('#1F3864').setHorizontalAlignment('center');
   sh.getRange('A4:D4').merge().setValue("").setFontSize(10).setBackground('#DCE6F1').setFontColor('#1F3864').setHorizontalAlignment('center');
@@ -1044,11 +1044,11 @@ function syncProgramToSheet_(p) {
 
   var xmas = p.progType === 'christmas';
   var custom = p.progType === 'custom';
-  var eventName = xmas ? "CHRISTMAS PARTY" : custom ? "PROGRAMME" : "MEN'S GATHERING";
+  var eventName = xmas ? "CHRISTMAS PARTY" : custom ? "PROGRAM" : "MEN'S GATHERING";
   var topic = p.topic || eventName;
   var venue = p.venue ? " | " + p.venue : "";
   var dateStr = p.eventDate ? " | " + p.eventDate : "";
-  var hosts = "PROGRAMME HOSTS: " + (p.host1 || "—") + (p.host2 ? " & " + p.host2 : "");
+  var hosts = "PROGRAM HOSTS: " + (p.host1 || "—") + (p.host2 ? " & " + p.host2 : "");
   var speaker = p.icSpeaker ? "Speaker: " + p.icSpeaker : "";
 
   sh.getRange('A1').setValue(topic.toUpperCase());
